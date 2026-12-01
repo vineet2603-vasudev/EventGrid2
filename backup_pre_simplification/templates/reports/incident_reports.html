@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Incident & Contingency Reports - EventGrid{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'reports:reports_dashboard' %}">Reports</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Incidents & Contingencies</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Incident Telemetry & MTTR Analytics</h2>
+            <p class="text-muted mb-0">Contingency metrics, Mean Time to Resolution (hours), priority distributions, and
+                manpower broadcasts.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'reports:export_incident_reports_csv' %}?{{ filters.urlencode }}"
+                class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+            <a href="{% url 'reports:printable_report' 'incidents' %}?{{ filters.urlencode }}" target="_blank"
+                class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-printer"></i> Print / PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Incident Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-0 border-start border-danger border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Total Incidents</span>
+                    <h3 class="fw-bold my-1 text-danger">{{ summary.total }}</h3>
+                    <small class="text-muted">{{ summary.open }} open / pending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-0 border-start border-success border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Resolved Incidents</span>
+                    <h3 class="fw-bold my-1 text-success">{{ summary.resolved }}</h3>
+                    <small class="text-muted">Successfully mitigated</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-0 border-start border-primary border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Avg. Resolution (MTTR)</span>
+                    <h3 class="fw-bold my-1 text-primary">{{ summary.avg_resolution_time_hours }} hrs</h3>
+                    <small class="text-muted">From report to resolved</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-0 border-start border-warning border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Manpower Requests</span>
+                    <h3 class="fw-bold my-1 text-warning">{{ summary.manpower.total_requests }}</h3>
+                    <small class="text-muted">{{ summary.manpower.filled_requests }} filled &bull; {{
+                        summary.manpower.partially_filled_requests }} partial &bull; {{ summary.manpower.open_requests
+                        }} open</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category & Priority Distribution Pills -->
+    <div class="card shadow-sm border-0 mb-4 bg-light">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <span class="small text-muted text-uppercase fw-semibold d-block mb-2">Incidents by Priority</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-danger px-2 py-1">Critical: {{ summary.by_priority.CRITICAL|default:0
+                            }}</span>
+                        <span class="badge bg-warning text-dark px-2 py-1">High: {{ summary.by_priority.HIGH|default:0
+                            }}</span>
+                        <span class="badge bg-info text-dark px-2 py-1">Medium: {{ summary.by_priority.MEDIUM|default:0
+                            }}</span>
+                        <span class="badge bg-secondary px-2 py-1">Low: {{ summary.by_priority.LOW|default:0 }}</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <span class="small text-muted text-uppercase fw-semibold d-block mb-2">Incidents by Category</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-white text-dark border">Technical: {{
+                            summary.by_category.TECHNICAL|default:0 }}</span>
+                        <span class="badge bg-white text-dark border">Electrical: {{
+                            summary.by_category.ELECTRICAL|default:0 }}</span>
+                        <span class="badge bg-white text-dark border">Internet: {{
+                            summary.by_category.INTERNET|default:0 }}</span>
+                        <span class="badge bg-white text-dark border">Logistics: {{
+                            summary.by_category.LOGISTICS|default:0 }}</span>
+                        <span class="badge bg-white text-dark border">Security: {{
+                            summary.by_category.SECURITY|default:0 }}</span>
+                        <span class="badge bg-white text-dark border">Medical: {{ summary.by_category.MEDICAL|default:0
+                            }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Event</label>
+                    <select name="event_id" class="form-select form-select-sm">
+                        <option value="">All Events</option>
+                        {% for ev in scoped_events %}
+                        <option value="{{ ev.id }}" {% if filters.event_id == ev.id|stringformat:"s" %}selected{% endif %}>{{ ev.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Category</label>
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        <option value="TECHNICAL" {% if filters.category == 'TECHNICAL' %}selected{% endif %}>Technical</option>
+                        <option value="ELECTRICAL" {% if filters.category == 'ELECTRICAL' %}selected{% endif %}>Electrical</option>
+                        <option value="INTERNET" {% if filters.category == 'INTERNET' %}selected{% endif %}>Internet</option>
+                        <option value="EQUIPMENT" {% if filters.category == 'EQUIPMENT' %}selected{% endif %}>Equipment</option>
+                        <option value="LOGISTICS" {% if filters.category == 'LOGISTICS' %}selected{% endif %}>Logistics</option>
+                        <option value="SECURITY" {% if filters.category == 'SECURITY' %}selected{% endif %}>Security</option>
+                        <option value="MEDICAL" {% if filters.category == 'MEDICAL' %}selected{% endif %}>Medical</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Priority</label>
+                    <select name="priority" class="form-select form-select-sm">
+                        <option value="">All Priorities</option>
+                        <option value="LOW" {% if filters.priority == 'LOW' %}selected{% endif %}>Low</option>
+                        <option value="MEDIUM" {% if filters.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                        <option value="HIGH" {% if filters.priority == 'HIGH' %}selected{% endif %}>High</option>
+                        <option value="CRITICAL" {% if filters.priority == 'CRITICAL' %}selected{% endif %}>Critical</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        <option value="REPORTED" {% if filters.status == 'REPORTED' %}selected{% endif %}>Reported</option>
+                        <option value="IN_PROGRESS" {% if filters.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                        <option value="RESOLVED" {% if filters.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                        <option value="CLOSED" {% if filters.status == 'CLOSED' %}selected{% endif %}>Closed</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Search</label>
+                    <input type="text" name="search" class="form-control form-control-sm"
+                        placeholder="Title, location..." value="{{ filters.search|default:'' }}">
+                </div>
+                <div class="col-md-1 d-flex align-items-end gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                    <a href="{% url 'reports:incident_reports' %}" class="btn btn-outline-secondary btn-sm"
+                        title="Clear Filters">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Incidents Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Incident</th>
+                        <th>Event</th>
+                        <th>Category</th>
+                        <th class="text-center">Priority</th>
+                        <th class="text-center">Status</th>
+                        <th>Reported At</th>
+                        <th>Resolved At</th>
+                        <th class="text-center">Resolution (hrs)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in incident_items %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ item.incident.title }}</div>
+                            <small class="text-muted">Zone: {{ item.incident.location_zone }}</small>
+                        </td>
+                        <td>
+                            <span class="fw-semibold">{{ item.incident.event.title }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ item.incident.get_category_display
+                                }}</span>
+                        </td>
+                        <td class="text-center">
+                            {% if item.incident.priority == 'CRITICAL' %}
+                            <span class="badge bg-danger">Critical</span>
+                            {% elif item.incident.priority == 'HIGH' %}
+                            <span class="badge bg-warning text-dark">High</span>
+                            {% elif item.incident.priority == 'MEDIUM' %}
+                            <span class="badge bg-info text-dark">Medium</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Low</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if item.incident.status == 'RESOLVED' %}
+                            <span class="badge bg-success">Resolved</span>
+                            {% elif item.incident.status == 'CLOSED' %}
+                            <span class="badge bg-dark">Closed</span>
+                            {% elif item.incident.status == 'IN_PROGRESS' %}
+                            <span class="badge bg-primary">In Progress</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ item.incident.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ item.incident.created_at|date:"M d, H:i" }}</td>
+                        <td class="small text-muted">
+                            {% if item.incident.resolved_at %}
+                            {{ item.incident.resolved_at|date:"M d, H:i" }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center fw-bold">
+                            {% if item.resolution_time_hours is not None %}
+                            <span class="text-primary">{{ item.resolution_time_hours }} hrs</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-shield-check fs-2 d-block mb-2 text-success"></i>
+                            No contingency incidents recorded for the selected criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

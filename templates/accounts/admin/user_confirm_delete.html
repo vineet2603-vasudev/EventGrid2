@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete User &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<a href="{% url 'accounts:admin_user_list' %}">Users</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Confirm Delete</span>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-exclamation-triangle me-2"></i> Confirm User Deletion</h5>
+            </div>
+            <div class="card-body p-4 text-center">
+                <p class="lead text-dark mb-2">Are you sure you want to delete the user account:</p>
+                <h4 class="fw-bold text-danger mb-3">{{ target_user.username }} ({{ target_user.get_full_name|default:target_user.email }})</h4>
+                <p class="text-muted small mb-4">
+                    Role: <span class="badge bg-secondary">{{ target_user.profile.get_role_display|default:"Student" }}</span><br>
+                    This will permanently remove their profile and assignments from the system.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

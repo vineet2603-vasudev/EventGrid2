@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        {% if event.parent_event %}
+            <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.parent_event.pk %}">{{ event.parent_event.title }}</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active" aria-current="page">{{ event.title }}</li>
+    </ol>
+</nav>
+
+<!-- Main Event Card -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <!-- Title and Badges -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <h2 class="h3 fw-bold mb-0">{{ event.title }}</h2>
+                    <span class="badge 
+                        {% if event.category == 'TECHNICAL' %}bg-primary
+                        {% elif event.category == 'CULTURAL' %}bg-success
+                        {% elif event.category == 'SPORTS' %}bg-warning text-dark
+                        {% elif event.category == 'WORKSHOP' %}bg-info text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ event.get_category_display }}
+                    </span>
+                    <span class="badge 
+                        {% if event.status == 'PUBLISHED' %}bg-success
+                        {% elif event.status == 'DRAFT' %}bg-secondary
+                        {% elif event.status == 'CANCELLED' %}bg-danger
+                        {% else %}bg-dark{% endif %}">
+                        {{ event.get_status_display }}
+                    </span>
+                    {% if event.visibility != 'PUBLIC' %}
+                        <span class="badge bg-light text-dark border">{{ event.get_visibility_display }}</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted mb-0">
+                    Hosted by <strong><a href="{% url 'organizations:organization_detail' pk=event.organization.pk %}" class="text-decoration-none">{{ event.organization.name }}</a></strong>
+                    {% if event.organizer_club %}
+                        &bull; Organizing Club: <strong>{{ event.organizer_club.name }}</strong>
+                    {% endif %}
+                    {% if event.department %}
+                        &bull; Department: <strong>{{ event.department.name }}</strong>
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Management Action Buttons for Organizers -->
+            {% if can_manage %}
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'events:event_edit' pk=event.pk %}" class="btn btn-secondary btn-sm">Edit Event</a>
+                    <a href="{% url 'events:event_create' %}?parent_id={{ event.pk }}" class="btn btn-secondary btn-sm">+ Add Sub-Event</a>
+                    <a href="{% url 'events:event_registrations_list' pk=event.pk %}" class="btn btn-secondary btn-sm">
+                        Registrations ({{ event.active_registrations_count }})
+                    </a>
+                    <a href="{% url 'operations:event_applications_list' event_id=event.pk %}" class="btn btn-secondary btn-sm">
+                        Volunteers ({{ event.volunteer_applications.count }})
+                    </a>
+                    <a href="{% url 'operations:backup_volunteers' event_id=event.pk %}" class="btn btn-secondary btn-sm">
+                        Backup Pool
+                    </a>
+                    <a href="{% url 'operations:team_list' event_id=event.pk %}" class="btn btn-secondary btn-sm">
+                        Teams ({{ event.teams.count }})
+                    </a>
+                    <a href="{% url 'operations:event_team_dashboard' event_id=event.pk %}" class="btn btn-secondary btn-sm">
+                        Ops Dashboard
+                    </a>
+                    <a href="{% url 'operations:event_attendance' event_id=event.pk %}" class="btn btn-secondary btn-sm">
+                        Attendance
+                    </a>
+                    <a href="{% url 'recommendations:recommendation_query' event_id=event.pk %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-cpu me-1"></i> Match Volunteers
+                    </a>
+                    <a href="{% url 'notifications:incident_create' event_id=event.pk %}" class="btn btn-secondary btn-sm">
+                        Report Incident
+                    </a>
+                    <a href="{% url 'notifications:manpower_create' event_id=event.pk %}" class="btn btn-secondary btn-sm">
+                        Request Manpower
+                    </a>
+                    {% if event.status == 'DRAFT' %}
+                        <a href="{% url 'events:event_publish' pk=event.pk %}" class="btn btn-primary btn-sm">Publish</a>
+                    {% elif event.status == 'PUBLISHED' %}
+                        <a href="{% url 'events:event_complete' pk=event.pk %}" class="btn btn-secondary btn-sm">Mark Complete</a>
+                        <a href="{% url 'events:event_cancel' pk=event.pk %}" class="btn btn-outline-danger btn-sm" data-confirm="Are you sure you want to cancel this event? This will mark the event as cancelled.">Cancel Event</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <hr>
+
+        <!-- Parent Event Reference -->
+        {% if event.parent_event %}
+            <div class="alert alert-light border mb-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-secondary me-2">Sub-Event</span>
+                    This event is part of the major festival / parent event: <strong>{{ event.parent_event.title }}</strong>
+                </div>
+                <a href="{% url 'events:event_detail' pk=event.parent_event.pk %}" class="btn btn-outline-secondary btn-sm">
+                    View Parent Festival &rarr;
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Event Schedule & Logistics -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center">
+                    <small class="text-muted d-block">Start Date &amp; Time</small>
+                    <span class="fw-bold">{{ event.start_date|date:"M d, Y" }}</span><br>
+                    <small class="text-secondary">{{ event.start_time|time:"h:i A" }}</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center">
+                    <small class="text-muted d-block">End Date &amp; Time</small>
+                    <span class="fw-bold">{{ event.end_date|date:"M d, Y" }}</span><br>
+                    <small class="text-secondary">{{ event.end_time|time:"h:i A" }}</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center">
+                    <small class="text-muted d-block">Venue / Location</small>
+                    <span class="fw-bold">{{ event.venue }}</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center">
+                    <small class="text-muted d-block">Participants</small>
+                    <span class="fw-bold">{{ event.active_registrations_count }}</span>
+                    {% if event.max_participants %}<span class="text-muted"> / {{ event.max_participants }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <h5 class="fw-bold mb-2">Event Overview</h5>
+        <div class="text-secondary mb-4" style="white-space: pre-line;">
+            {{ event.description|default:"No description provided." }}
+        </div>
+
+        <!-- Registration Box -->
+        <div class="card bg-light border-0 p-3 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h6 class="fw-bold mb-1">Registration Status</h6>
+                    {% if user_registration %}
+                        <span class="badge bg-success">You are registered for this event</span>
+                    {% elif event.is_registration_open %}
+                        <span class="text-success small fw-semibold">Open &bull; Deadline: {{ event.registration_deadline|date:"M d, Y, h:i A"|default:"Until event start" }}</span>
+                    {% elif event.registration_required %}
+                        <span class="text-danger small">Registration is currently closed</span>
+                    {% else %}
+                        <span class="text-muted small">No prior registration required to attend.</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if user_registration %}
+                        <a href="{% url 'events:my_registrations' %}" class="btn btn-secondary btn-sm">View My Pass</a>
+                    {% elif event.is_registration_open %}
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'events:event_register' pk=event.pk %}" class="btn btn-primary">
+                                Register as Participant
+                            </a>
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary">
+                                Log in to Register
+                            </a>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if event.status == 'PUBLISHED' and user.is_authenticated %}
+                        <a href="{% url 'operations:apply_volunteer' event_id=event.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-heart me-1"></i> Apply as Volunteer
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sub-Events Section (If this is a Parent Festival like FIESTA) -->
+{% if sub_events or can_manage %}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <div>
+                <h5 class="card-title fw-bold mb-0">Sub-Events &amp; Competitions</h5>
+                <small class="text-muted">Individual competitions and club challenges organized under this event.</small>
+            </div>
+            {% if can_manage %}
+                <a href="{% url 'events:event_create' %}?parent_id={{ event.pk }}" class="btn btn-success btn-sm fw-semibold">
+                    + Add Sub-Event
+                </a>
+            {% endif %}
+        </div>
+        <div class="card-body p-0">
+            {% if sub_events %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Sub-Event Title</th>
+                                <th>Organizing Club</th>
+                                <th>Schedule</th>
+                                <th>Status</th>
+                                <th class="text-end pe-3">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in sub_events %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <a href="{% url 'events:event_detail' pk=sub.pk %}" class="fw-bold text-decoration-none">
+                                            {{ sub.title }}
+                                        </a>
+                                        <div class="small text-muted">{{ sub.get_category_display }} &bull; {{ sub.venue }}</div>
+                                    </td>
+                                    <td>
+                                        {% if sub.organizer_club %}
+                                            <span class="badge bg-light text-dark border">{{ sub.organizer_club.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted small">Central</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small text-secondary">
+                                        {{ sub.start_date|date:"M d" }} &bull; {{ sub.start_time|time:"h:i A" }}
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if sub.status == 'PUBLISHED' %}bg-success
+                                            {% elif sub.status == 'DRAFT' %}bg-secondary
+                                            {% elif sub.status == 'CANCELLED' %}bg-danger
+                                            {% else %}bg-dark{% endif %}">
+                                            {{ sub.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <a href="{% url 'events:event_detail' pk=sub.pk %}" class="btn btn-outline-primary btn-sm">
+                                            View &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">
+                    <p class="mb-2">No sub-events created under this event yet.</p>
+                    {% if can_manage %}
+                        <a href="{% url 'events:event_create' %}?parent_id={{ event.pk }}" class="btn btn-outline-success btn-sm">
+                            Create First Sub-Event
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

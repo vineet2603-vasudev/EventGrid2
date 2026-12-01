@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Manpower Requests - EventGrid{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Emergency Manpower Broadcasts</h2>
+        <p class="text-muted mb-0">On-demand extra volunteer requests and emergency station staffing.</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="{% url 'notifications:manpower_list' %}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">
+        All Requests
+    </a>
+    <a href="{% url 'notifications:manpower_list' %}?status=OPEN" class="btn btn-sm {% if status_filter == 'OPEN' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Open
+    </a>
+    <a href="{% url 'notifications:manpower_list' %}?status=PARTIALLY_FILLED" class="btn btn-sm {% if status_filter == 'PARTIALLY_FILLED' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}">
+        Partially Filled
+    </a>
+    <a href="{% url 'notifications:manpower_list' %}?status=FILLED" class="btn btn-sm {% if status_filter == 'FILLED' %}btn-success{% else %}btn-outline-success{% endif %}">
+        Filled
+    </a>
+</div>
+
+<!-- Requests Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Required Role</th>
+                            <th>Event & Zone</th>
+                            <th>Reporting Time</th>
+                            <th>Staffing Progress</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'notifications:manpower_detail' request_id=req.pk %}" class="fw-bold text-decoration-none text-dark">
+                                        {{ req.required_role }}
+                                    </a>
+                                    <div class="small text-muted">Requested by @{{ req.requested_by.username }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ req.event.title }}</div>
+                                    <small class="text-muted">{{ req.location_zone }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ req.reporting_date|date:"M d, Y" }}</div>
+                                    <small class="text-muted">{{ req.reporting_time|time:"H:i" }}{% if req.end_time %} - {{ req.end_time|time:"H:i" }}{% endif %}</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold">{{ req.confirmed_count }}/{{ req.quantity }}</span>
+                                        <span class="text-muted small">filled</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if req.priority == 'CRITICAL' %}bg-danger
+                                        {% elif req.priority == 'HIGH' %}bg-warning text-dark
+                                        {% elif req.priority == 'MEDIUM' %}bg-primary
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ req.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if req.status == 'FILLED' %}bg-success
+                                        {% elif req.status == 'PARTIALLY_FILLED' %}bg-warning text-dark
+                                        {% elif req.status == 'OPEN' %}bg-primary
+                                        {% elif req.status == 'CANCELLED' %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ req.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'notifications:manpower_detail' request_id=req.pk %}" class="btn btn-outline-primary btn-sm">View & Respond</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-people empty-icon"></i>
+                <h5>No emergency manpower requests</h5>
+                <p class="text-muted small">All operational zones and stations are adequately staffed at this time.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

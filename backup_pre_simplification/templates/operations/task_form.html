@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Task - {{ task.title }}{% else %}New Task - {{ team.name }}{% endif %} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_list' event_id=event.pk %}">Teams</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_detail' team_id=team.pk %}">{{ team.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% if is_edit %}Edit Task{% else %}Create Task{% endif %}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold mb-1">{% if is_edit %}Edit Task{% else %}Delegate New Task{% endif %}</h3>
+                <p class="text-muted mb-4">Team: <strong>{{ team.name }}</strong> &bull; Event: <strong>{{ event.title }}</strong></p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">Task Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">Instructions & Details</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.assigned_to.id_for_label }}" class="form-label fw-bold">Assignee (Team Member)</label>
+                            {{ form.assigned_to }}
+                            {% if form.assigned_to.errors %}
+                                <div class="text-danger small mt-1">{{ form.assigned_to.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Only active members of {{ team.name }} can be assigned.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.due_date.id_for_label }}" class="form-label fw-bold">Due Date</label>
+                            {{ form.due_date }}
+                            {% if form.due_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.due_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label fw-bold">Priority <span class="text-danger">*</span></label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                                <div class="text-danger small mt-1">{{ form.priority.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.status.id_for_label }}" class="form-label fw-bold">Status <span class="text-danger">*</span></label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        {% if is_edit %}
+                            <a href="{% url 'operations:task_detail' task_id=task.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% else %}
+                            <a href="{% url 'operations:team_detail' team_id=team.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary px-4">
+                            {% if is_edit %}Save Task{% else %}Delegate Task{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Member - {{ team.name }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_list' event_id=event.pk %}">Teams</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_detail' team_id=team.pk %}">{{ team.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_members' team_id=team.pk %}">Members</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Member</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold mb-1">Add Volunteer to Team</h3>
+                <p class="text-muted mb-4">Team: <strong>{{ team.name }}</strong> ({{ event.title }})</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.volunteer.id_for_label }}" class="form-label fw-bold">Select Volunteer <span class="text-danger">*</span></label>
+                        {{ form.volunteer }}
+                        {% if form.volunteer.errors %}
+                            <div class="text-danger small mt-1">{{ form.volunteer.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Only volunteers who have an active operational assignment for this event can be added.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.role.id_for_label }}" class="form-label fw-bold">Role in Team <span class="text-danger">*</span></label>
+                        {{ form.role }}
+                        {% if form.role.errors %}
+                            <div class="text-danger small mt-1">{{ form.role.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'operations:team_members' team_id=team.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Add to Team</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

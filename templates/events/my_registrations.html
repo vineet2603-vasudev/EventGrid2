@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}My Registrations &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">My Registrations</span>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">My Active Registrations</h1>
+        <p class="text-muted mb-0">Upcoming events you are registered to attend.</p>
+    </div>
+    <div>
+        <a href="{% url 'events:event_list' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-compass me-1"></i> Browse More Events
+        </a>
+    </div>
+</div>
+
+<div class="card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Event</th>
+                    <th>Category</th>
+                    <th>Date &amp; Time</th>
+                    <th>Venue</th>
+                    <th>Ticket Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registrations %}
+                <tr>
+                    <td>
+                        <a href="{% url 'events:event_detail' reg.event.id %}" class="fw-semibold text-dark text-decoration-none">
+                            {{ reg.event.title }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ reg.event.get_category_display }}</span>
+                    </td>
+                    <td class="small">
+                        <div>{{ reg.event.start_date|date:"M d, Y" }}</div>
+                        <div class="text-muted">{{ reg.event.start_time|time:"g:i A" }}</div>
+                    </td>
+                    <td class="small text-muted">{{ reg.event.venue }}</td>
+                    <td>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            Confirmed
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'events:event_detail' reg.event.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="View Event">
+                            <i class="bi bi-eye me-1"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">
+                        <i class="bi bi-ticket-perforated fs-2 text-muted d-block mb-2"></i>
+                        You have no active registrations.
+                        <div class="mt-2">
+                            <a href="{% url 'events:event_list' %}" class="btn btn-sm btn-primary">Explore Published Events</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

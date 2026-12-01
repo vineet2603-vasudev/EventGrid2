@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Teams - {{ event.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Teams</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Operational Teams</h2>
+        <p class="text-muted mb-0">Sub-units and functional squads for <strong>{{ event.title }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if can_manage %}
+            <a href="{% url 'operations:event_team_dashboard' event_id=event.pk %}" class="btn btn-outline-secondary">
+                Team Dashboard
+            </a>
+            <a href="{% url 'operations:team_create' event_id=event.pk %}" class="btn btn-primary">
+                + Create Team
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if teams %}
+    <div class="row g-4">
+        {% for team in teams %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 {% if not team.is_active %}opacity-75 bg-light{% endif %}">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold mb-0">
+                                <a href="{% url 'operations:team_detail' team_id=team.pk %}" class="text-decoration-none text-dark">
+                                    {{ team.name }}
+                                </a>
+                            </h5>
+                            {% if team.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="card-text text-muted small flex-grow-1">
+                            {{ team.description|default:"No description provided."|truncatewords:20 }}
+                        </p>
+
+                        <div class="border-top pt-3 mt-2">
+                            <div class="small mb-1">
+                                <strong>Team Lead:</strong>
+                                {% if team.team_lead %}
+                                    <span class="badge bg-info text-dark">{{ team.team_lead.username }}</span>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Not Assigned</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between text-muted small mb-3">
+                                <span>Members: <strong>{{ team.memberships.count }}</strong></span>
+                                <span>Tasks: <strong>{{ team.tasks.count }}</strong></span>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'operations:team_detail' team_id=team.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                                    View Team
+                                </a>
+                                {% if can_manage %}
+                                    <a href="{% url 'operations:team_edit' team_id=team.pk %}" class="btn btn-outline-secondary btn-sm">
+                                        Edit
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card shadow-sm border-0 text-center py-5">
+        <div class="card-body">
+            <h4 class="text-muted mb-3">No Operational Teams Yet</h4>
+            <p class="text-secondary mb-4">Teams help group volunteers into focused operational squads such as Logistics, Stage Crew, Hospitality, or Tech.</p>
+            {% if can_manage %}
+                <a href="{% url 'operations:team_create' event_id=event.pk %}" class="btn btn-primary">
+                    Create the First Team
+                </a>
+            {% else %}
+                <p class="text-muted small">Event managers will designate teams for this event soon.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

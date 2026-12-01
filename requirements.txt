@@ -1,0 +1,13 @@
+# EventGrid - Event Management and Volunteer Coordination System
+# Core Framework
+Django>=5.2,<6.0
+
+# Supporting Dependencies
+asgiref>=3.8.1
+sqlparse>=0.5.0
+tzdata>=2024.1; sys_platform == 'win32'
+
+# Machine Learning Dependencies
+numpy>=1.26.0
+scikit-learn>=1.4.0
+joblib>=1.3.0

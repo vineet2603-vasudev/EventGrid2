@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Incidents - EventGrid{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Incident Management</h2>
+        <p class="text-muted mb-0">Track, triage, and resolve operational issues and hazards across events.</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="REPORTED" {% if status_filter == 'REPORTED' %}selected{% endif %}>Reported</option>
+                    <option value="ACKNOWLEDGED" {% if status_filter == 'ACKNOWLEDGED' %}selected{% endif %}>Acknowledged</option>
+                    <option value="ASSIGNED" {% if status_filter == 'ASSIGNED' %}selected{% endif %}>Assigned</option>
+                    <option value="IN_PROGRESS" {% if status_filter == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                    <option value="RESOLVED" {% if status_filter == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                    <option value="CLOSED" {% if status_filter == 'CLOSED' %}selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="priority" class="form-select form-select-sm">
+                    <option value="">All Priorities</option>
+                    <option value="LOW" {% if priority_filter == 'LOW' %}selected{% endif %}>Low</option>
+                    <option value="MEDIUM" {% if priority_filter == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                    <option value="HIGH" {% if priority_filter == 'HIGH' %}selected{% endif %}>High</option>
+                    <option value="CRITICAL" {% if priority_filter == 'CRITICAL' %}selected{% endif %}>Critical</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-secondary btn-sm flex-grow-1">Filter</button>
+                <a href="{% url 'notifications:incident_list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Incidents Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if incidents %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Incident</th>
+                            <th>Event & Zone</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned Squad / Responder</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inc in incidents %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'notifications:incident_detail' incident_id=inc.pk %}" class="fw-bold text-decoration-none text-dark">
+                                        {{ inc.title }}
+                                    </a>
+                                    <div class="small text-muted">Reported by @{{ inc.reported_by.username }} &bull; {{ inc.created_at|date:"M d, H:i" }}</div>
+                                </td>
+                                <td>
+                                    <a href="{% url 'events:event_detail' pk=inc.event.pk %}" class="text-decoration-none small text-dark fw-semibold">
+                                        {{ inc.event.title }}
+                                    </a>
+                                    <div class="small text-muted">{{ inc.location_zone }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ inc.get_category_display }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if inc.priority == 'CRITICAL' %}bg-danger
+                                        {% elif inc.priority == 'HIGH' %}bg-warning text-dark
+                                        {% elif inc.priority == 'MEDIUM' %}bg-primary
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ inc.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if inc.status == 'CLOSED' %}bg-dark
+                                        {% elif inc.status == 'RESOLVED' %}bg-success
+                                        {% elif inc.status == 'IN_PROGRESS' %}bg-primary
+                                        {% elif inc.status == 'ASSIGNED' %}bg-info text-dark
+                                        {% elif inc.status == 'ACKNOWLEDGED' %}bg-warning text-dark
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ inc.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if inc.assigned_team %}
+                                        <span class="badge bg-light text-dark border">{{ inc.assigned_team.name }}</span>
+                                    {% endif %}
+                                    {% if inc.assigned_to %}
+                                        <div class="small text-primary">Responder: @{{ inc.assigned_to.username }}</div>
+                                    {% elif not inc.assigned_team %}
+                                        <span class="text-muted small fst-italic">Unassigned</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'notifications:incident_detail' incident_id=inc.pk %}" class="btn btn-outline-primary btn-sm">Triage</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-shield-check empty-icon"></i>
+                <h5>No operational incidents reported</h5>
+                <p class="text-muted small">Operational systems, facilities, and venue checkpoints are running smoothly.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

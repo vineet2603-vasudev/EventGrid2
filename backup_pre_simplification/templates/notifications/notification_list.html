@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - EventGrid{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Notification Center</h2>
+        <p class="text-muted mb-0">Operational alerts, incident dispatches, and emergency manpower broadcasts.</p>
+    </div>
+    {% if unread_count > 0 %}
+        <form method="post" action="{% url 'notifications:mark_all_notifications_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Mark All as Read</button>
+        </form>
+    {% endif %}
+</div>
+
+<!-- Type Filter Badges -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="{% url 'notifications:notification_list' %}" class="btn btn-sm {% if not type_filter and not unread_only %}btn-dark{% else %}btn-outline-dark{% endif %}">
+        All ({{ notifications.count }})
+    </a>
+    <a href="{% url 'notifications:notification_list' %}?unread=true" class="btn btn-sm {% if unread_only %}btn-danger{% else %}btn-outline-danger{% endif %}">
+        Unread ({{ unread_count }})
+    </a>
+    <a href="{% url 'notifications:notification_list' %}?type=INCIDENT" class="btn btn-sm {% if type_filter == 'INCIDENT' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}">
+        Incidents ({{ incident_count }})
+    </a>
+    <a href="{% url 'notifications:notification_list' %}?type=MANPOWER" class="btn btn-sm {% if type_filter == 'MANPOWER' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Manpower ({{ manpower_count }})
+    </a>
+    <a href="{% url 'notifications:notification_list' %}?type=ASSIGNMENT" class="btn btn-sm {% if type_filter == 'ASSIGNMENT' %}btn-info text-dark{% else %}btn-outline-info text-dark{% endif %}">
+        Assignments ({{ assignment_count }})
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if notifications %}
+            <div class="list-group list-group-flush">
+                {% for n in notifications %}
+                    <div class="list-group-item p-3 {% if not n.is_read %}bg-light border-start border-primary border-4{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge 
+                                    {% if n.notification_type == 'INCIDENT' %}bg-warning text-dark
+                                    {% elif n.notification_type == 'MANPOWER' %}bg-primary
+                                    {% elif n.notification_type == 'ASSIGNMENT' %}bg-info text-dark
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ n.get_notification_type_display }}
+                                </span>
+                                <h6 class="fw-bold mb-0 {% if not n.is_read %}text-dark{% else %}text-secondary{% endif %}">
+                                    {{ n.title }}
+                                </h6>
+                            </div>
+                            <small class="text-muted">{{ n.created_at|date:"M d, Y, h:i A" }}</small>
+                        </div>
+
+                        <p class="text-secondary small mb-2">{{ n.message }}</p>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                {% if n.related_event %}
+                                    <span class="badge bg-light text-dark border">
+                                        Event: {{ n.related_event.title }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex gap-2">
+                                {% if n.related_incident %}
+                                    <a href="{% url 'notifications:mark_notification_read' notification_id=n.pk %}?next={% url 'notifications:incident_detail' incident_id=n.related_incident.pk %}" class="btn btn-outline-primary btn-sm">
+                                        View Incident &rarr;
+                                    </a>
+                                {% elif n.related_manpower %}
+                                    <a href="{% url 'notifications:mark_notification_read' notification_id=n.pk %}?next={% url 'notifications:manpower_detail' request_id=n.related_manpower.pk %}" class="btn btn-outline-primary btn-sm">
+                                        View Request &rarr;
+                                    </a>
+                                {% endif %}
+
+                                {% if not n.is_read %}
+                                    <a href="{% url 'notifications:mark_notification_read' notification_id=n.pk %}" class="btn btn-outline-secondary btn-sm">
+                                        Mark as Read
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="p-5 text-center text-muted">
+                <h5>No notifications in this view.</h5>
+                <p class="small">You are all caught up!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

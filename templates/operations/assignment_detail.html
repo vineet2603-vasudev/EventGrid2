@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Shift Details: {{ assignment.assigned_role }} &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+{% if is_manager %}
+<a href="{% url 'operations:assignment_list' %}">Assignments</a>
+{% else %}
+<a href="{% url 'operations:my_assignments' %}">My Shifts</a>
+{% endif %}
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Shift Details</span>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-card-checklist me-2 text-primary"></i> Operational Shift Details
+                </h5>
+                <span class="badge {% if assignment.status == 'COMPLETED' %}bg-success-subtle text-success border{% else %}bg-primary-subtle text-primary border{% endif %}">
+                    {{ assignment.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-4">
+                    <span class="badge bg-light text-primary border mb-1">{{ assignment.assigned_role }}</span>
+                    <h3 class="fw-bold text-dark mb-1">{{ assignment.event.title }}</h3>
+                    <div class="text-muted small">
+                        <i class="bi bi-geo-alt text-danger me-1"></i> {{ assignment.event.venue }} &bull; Assigned by {{ assignment.assigned_by.get_full_name|default:assignment.assigned_by.username }}
+                    </div>
+                </div>
+
+                <div class="row g-3 p-3 bg-light rounded border mb-4">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Volunteer</small>
+                        <div class="fw-semibold text-dark">{{ assignment.volunteer.get_full_name|default:assignment.volunteer.username }}</div>
+                        <small class="text-muted font-monospace">{{ assignment.volunteer.volunteer_profile.volunteer_id }}</small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Shift Schedule</small>
+                        <div class="fw-semibold text-dark">{{ assignment.start_date|date:"M d, Y" }}</div>
+                        <div class="small text-muted">{{ assignment.start_time|time:"g:i A" }} - {{ assignment.end_time|time:"g:i A" }}</div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2">Reporting Instructions</h6>
+                <div class="p-3 border rounded bg-white mb-4 lh-base" style="white-space: pre-line;">
+                    {{ assignment.reporting_instructions|default:"Report to the event manager on site at the main entrance." }}
+                </div>
+
+                <!-- Today's Attendance State -->
+                <div class="p-3 bg-light rounded border mb-4">
+                    <h6 class="fw-bold text-dark mb-2">Today's Duty Status ({{ today|date:"M d, Y" }})</h6>
+                    {% if today_attendance and today_attendance.check_in_time %}
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle fs-6">
+                                Checked In: {{ today_attendance.check_in_time|time:"g:i A" }}
+                            </span>
+                            {% if today_attendance.check_out_time %}
+                            <span class="badge bg-secondary-subtle text-secondary border fs-6">
+                                Checked Out: {{ today_attendance.check_out_time|time:"g:i A" }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">No check-in recorded for today.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Action Controls -->
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    {% if is_manager %}
+                    <a href="{% url 'operations:assignment_list' %}" class="btn btn-outline-secondary">Back to Assignments</a>
+                    <a href="{% url 'operations:assignment_edit' assignment.id %}" class="btn btn-primary">Edit Assignment</a>
+                    {% else %}
+                    <a href="{% url 'operations:my_assignments' %}" class="btn btn-outline-secondary">Back to Shifts</a>
+                    <div class="d-flex gap-2">
+                        {% if is_in_window %}
+                            {% if not today_attendance or not today_attendance.check_in_time %}
+                            <form method="post" action="{% url 'operations:punch_in' assignment.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success px-4">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Punch In
+                                </button>
+                            </form>
+                            {% elif not today_attendance.check_out_time %}
+                            <form method="post" action="{% url 'operations:punch_out' assignment.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-warning px-4 text-dark fw-medium">
+                                    <i class="bi bi-box-arrow-right me-1"></i> Punch Out
+                                </button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

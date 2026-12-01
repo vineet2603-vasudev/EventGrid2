@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics Dashboard - EventGrid{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Reports & Analytics Dashboard</h2>
+            <p class="text-muted mb-0">
+                Cross-module operational intelligence, attendance analytics, squad velocity, and incident telemetry.
+                {% if is_superuser %}
+                <span class="badge bg-primary ms-1">Platform-Wide Scope</span>
+                {% else %}
+                <span class="badge bg-secondary ms-1">Scoped: {{ scoped_events_count }} Event{{
+                    scoped_events_count|pluralize }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'reports:my_volunteer_summary' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-person-badge"></i> My Volunteer Summary
+            </a>
+            <a href="{% url 'reports:printable_report' 'overview' %}" target="_blank"
+                class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-printer"></i> Print Overview
+            </a>
+        </div>
+    </div>
+
+    <!-- Executive Metric Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Events Card -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-primary border-4">
+                <div class="card-body">
+                    <span class="text-muted text-uppercase small fw-semibold">Total Events</span>
+                    <h3 class="fw-bold my-1 text-primary">{{ overview.total_events }}</h3>
+                    <div class="small text-muted d-flex justify-content-between mt-2 flex-wrap">
+                        <span>Upcoming: <strong>{{ overview.upcoming_events }}</strong></span>
+                        <span>Completed: <strong>{{ overview.completed_events }}</strong></span>
+                        <span>Cancelled: <strong>{{ overview.cancelled_events }}</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Volunteer Applications & Assignments Card -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-success border-4">
+                <div class="card-body">
+                    <span class="text-muted text-uppercase small fw-semibold">Volunteer Mobilization</span>
+                    <h3 class="fw-bold my-1 text-success">{{ overview.active_assignments }}</h3>
+                    <div class="small text-muted d-flex justify-content-between mt-2">
+                        <span>Active Duty: <strong>{{ overview.active_assignments }}</strong></span>
+                        <span>Apps: <strong>{{ overview.total_applications }}</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance & Punctuality Rate Card -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-info border-4">
+                <div class="card-body">
+                    <span class="text-muted text-uppercase small fw-semibold">Attendance Rate</span>
+                    <h3 class="fw-bold my-1 text-info">{{ overview.attendance_rate }}%</h3>
+                    <div class="small text-muted d-flex justify-content-between mt-2">
+                        <span>Present/Late: <strong>{{ overview.present_attendance }}</strong></span>
+                        <span>Total Records: <strong>{{ overview.total_attendance }}</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Completion Velocity Card -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-warning border-4">
+                <div class="card-body">
+                    <span class="text-muted text-uppercase small fw-semibold">Task Velocity</span>
+                    <h3 class="fw-bold my-1 text-warning">{{ overview.task_completion_rate }}%</h3>
+                    <div class="small text-muted d-flex justify-content-between mt-2">
+                        <span>Completed: <strong>{{ overview.completed_tasks }}</strong></span>
+                        <span>Total Tasks: <strong>{{ overview.total_tasks }}</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Operational Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Contingency Incidents -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted text-uppercase small fw-semibold">Incidents Logged</span>
+                        <span
+                            class="badge {% if overview.open_incidents > 0 %}bg-danger{% else %}bg-success{% endif %}">
+                            {{ overview.open_incidents }} Open
+                        </span>
+                    </div>
+                    <h4 class="fw-bold mt-2 mb-0">{{ overview.total_incidents }}</h4>
+                    <p class="small text-muted mb-0 mt-1">Resolved: {{ overview.resolved_incidents }} issues</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manpower Requests -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted text-uppercase small fw-semibold">Manpower Requests</span>
+                        <span
+                            class="badge {% if overview.open_manpower_requests > 0 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                            {{ overview.open_manpower_requests }} Pending
+                        </span>
+                    </div>
+                    <h4 class="fw-bold mt-2 mb-0">{{ overview.total_manpower_requests }}</h4>
+                    <p class="small text-muted mb-0 mt-1">Operational squads broadcast</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Participant Registrations -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <span class="text-muted text-uppercase small fw-semibold">Event Registrations</span>
+                    <h4 class="fw-bold mt-2 mb-0">{{ overview.total_registrations }}</h4>
+                    <p class="small text-muted mb-0 mt-1">Audience & attendee count</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operational Squads -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <span class="text-muted text-uppercase small fw-semibold">Active Squads</span>
+                    <h4 class="fw-bold mt-2 mb-0">{{ overview.total_teams }}</h4>
+                    <p class="small text-muted mb-0 mt-1">Specialized event teams</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Cards to Domain Reports -->
+    <h4 class="h5 fw-bold mb-3">Domain Analytics & Audit Exports</h4>
+    <div class="row g-3">
+        <!-- Event Analytics -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 hover-shadow transition">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-primary bg-opacity-10 text-primary p-2 rounded me-3">
+                            <i class="bi bi-calendar-event fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title fw-bold mb-0">Event Performance</h5>
+                            <span class="small text-muted">Turnout, registrations & status</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Breakdown of events with multi-attribute date/category filters, participant counts, and
+                        operational readiness.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'reports:event_reports' %}" class="btn btn-sm btn-primary">View Report</a>
+                        <a href="{% url 'reports:export_event_reports_csv' %}"
+                            class="btn btn-sm btn-outline-secondary">Export CSV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Volunteer Reports -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 hover-shadow transition">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-success bg-opacity-10 text-success p-2 rounded me-3">
+                            <i class="bi bi-people fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title fw-bold mb-0">Volunteer Roster & Hours</h5>
+                            <span class="small text-muted">Engagement & cumulative hours</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Individual volunteer performance metrics, logged operational hours from digital attendance, and
+                        task execution.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'reports:volunteer_reports' %}" class="btn btn-sm btn-success">View Report</a>
+                        <a href="{% url 'reports:export_volunteer_reports_csv' %}"
+                            class="btn btn-sm btn-outline-secondary">Export CSV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance & Punctuality Reports -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 hover-shadow transition">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-info bg-opacity-10 text-info p-2 rounded me-3">
+                            <i class="bi bi-clock-history fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title fw-bold mb-0">Attendance & Punctuality</h5>
+                            <span class="small text-muted">Check-ins, late logs & hours</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Detailed check-in logs, punctuality percentages (Present/Late/Absent), manual manager
+                        corrections, and total durations.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'reports:attendance_reports' %}" class="btn btn-sm btn-info text-white">View
+                            Report</a>
+                        <a href="{% url 'reports:export_attendance_reports_csv' %}"
+                            class="btn btn-sm btn-outline-secondary">Export CSV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Squads & Tasks Reports -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 hover-shadow transition">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-warning bg-opacity-10 text-warning p-2 rounded me-3">
+                            <i class="bi bi-list-check fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title fw-bold mb-0">Squads & Task Completion</h5>
+                            <span class="small text-muted">Team velocity & task completion</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Operational team progress, task distribution by status and priority, and squad completion
+                        velocity bars.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'reports:team_task_reports' %}" class="btn btn-sm btn-warning">View Report</a>
+                        <a href="{% url 'reports:export_team_task_reports_csv' %}"
+                            class="btn btn-sm btn-outline-secondary">Export CSV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incidents & Contingency Reports -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 hover-shadow transition">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-danger bg-opacity-10 text-danger p-2 rounded me-3">
+                            <i class="bi bi-shield-exclamation fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title fw-bold mb-0">Incidents & Resolution</h5>
+                            <span class="small text-muted">Contingency telemetry & MTTR</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Incident telemetry grouped by category and priority, average resolution time (MTTR in hours),
+                        and emergency manpower.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'reports:incident_reports' %}" class="btn btn-sm btn-danger">View Report</a>
+                        <a href="{% url 'reports:export_incident_reports_csv' %}"
+                            class="btn btn-sm btn-outline-secondary">Export CSV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Summary Card -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 hover-shadow transition">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-secondary bg-opacity-10 text-secondary p-2 rounded me-3">
+                            <i class="bi bi-person-circle fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title fw-bold mb-0">Personal Volunteer Summary</h5>
+                            <span class="small text-muted">Individual engagement transcript</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Self-service view for every volunteer to review personal service hours, duty attendance,
+                        assignments, and tasks.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'reports:my_volunteer_summary' %}" class="btn btn-sm btn-secondary">My
+                            Summary</a>
+                        <a href="{% url 'reports:export_my_summary_csv' %}"
+                            class="btn btn-sm btn-outline-secondary">Export CSV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

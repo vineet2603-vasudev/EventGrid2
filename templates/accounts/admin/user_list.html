@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">User Directory</span>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">User Directory</h1>
+        <p class="text-muted mb-0">Overview of all system accounts across the 4 platform roles.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'accounts:admin_manager_create' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i> New Manager
+        </a>
+        <a href="{% url 'accounts:admin_volunteer_create' %}" class="btn btn-outline-info btn-sm">
+            <i class="bi bi-person-heart me-1"></i> New Volunteer
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filters -->
+<div class="card border shadow-sm p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by username, full name, or email...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Roles</option>
+                <option value="ADMIN" {% if selected_role == 'ADMIN' %}selected{% endif %}>Admin</option>
+                <option value="MANAGER" {% if selected_role == 'MANAGER' %}selected{% endif %}>Manager</option>
+                <option value="VOLUNTEER" {% if selected_role == 'VOLUNTEER' %}selected{% endif %}>Volunteer</option>
+                <option value="STUDENT" {% if selected_role == 'STUDENT' %}selected{% endif %}>User / Student</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary btn-sm w-100">Filter</button>
+        </div>
+        {% if search_query or selected_role %}
+        <div class="col-md-2">
+            <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- User Table -->
+<div class="card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Volunteer ID</th>
+                    <th>Date Joined</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-dark">{{ u.get_full_name|default:u.username }}</div>
+                        <small class="text-muted">@{{ u.username }} &bull; {{ u.email|default:"No email" }}</small>
+                    </td>
+                    <td>
+                        <span class="badge {% if u.profile.is_admin %}bg-danger-subtle text-danger border border-danger-subtle{% elif u.profile.is_manager %}bg-primary-subtle text-primary border border-primary-subtle{% elif u.profile.is_volunteer %}bg-info-subtle text-info-emphasis border border-info-subtle{% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %}">
+                            {{ u.profile.get_role_display|default:"Student" }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if u.volunteer_profile %}
+                        <span class="badge bg-light text-dark border font-monospace">{{ u.volunteer_profile.volunteer_id }}</span>
+                        {% else %}
+                        <span class="text-muted small">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                        {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'accounts:admin_user_edit' u.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Edit User">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        {% if u != request.user %}
+                        <a href="{% url 'accounts:admin_user_delete' u.id %}" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete User">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No users found matching your criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

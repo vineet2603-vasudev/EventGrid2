@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Register for {{ event.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Register</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="card-title mb-0">Confirm Event Registration</h4>
+            </div>
+            <div class="card-body p-4">
+                <!-- Event Summary Header -->
+                <div class="card bg-light border-0 p-3 mb-3">
+                    <h5 class="fw-bold mb-1">{{ event.title }}</h5>
+                    <p class="text-muted small mb-2">{{ event.organization.name }} {% if event.organizer_club %}&bull; {{ event.organizer_club.name }}{% endif %}</p>
+                    <div class="small text-secondary">
+                        <div><strong>When:</strong> {{ event.start_date|date:"M d, Y" }} at {{ event.start_time|time:"h:i A" }}</div>
+                        <div><strong>Where:</strong> {{ event.venue }}</div>
+                    </div>
+                </div>
+
+                <!-- Participant Info -->
+                <div class="alert alert-info py-2 small mb-3">
+                    Registering as: <strong>{{ user.username }}</strong> ({{ user.email }})
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">Optional Notes / Requirements</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}<div class="text-danger small mt-1">{{ form.notes.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-outline-secondary">Back to Event</a>
+                        <button type="submit" class="btn btn-primary fw-semibold px-4">
+                            Complete Registration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

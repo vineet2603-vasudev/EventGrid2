@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Manpower Request - {{ request_obj.required_role }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'notifications:manpower_list' %}">Manpower</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ request_obj.required_role }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <h2 class="h3 fw-bold mb-0">{{ request_obj.required_role }}</h2>
+                    <span class="badge 
+                        {% if request_obj.priority == 'CRITICAL' %}bg-danger
+                        {% elif request_obj.priority == 'HIGH' %}bg-warning text-dark
+                        {% elif request_obj.priority == 'MEDIUM' %}bg-primary
+                        {% else %}bg-secondary{% endif %}">
+                        {{ request_obj.get_priority_display }} Priority
+                    </span>
+                    <span class="badge 
+                        {% if request_obj.status == 'FILLED' %}bg-success
+                        {% elif request_obj.status == 'PARTIALLY_FILLED' %}bg-warning text-dark
+                        {% elif request_obj.status == 'OPEN' %}bg-primary
+                        {% elif request_obj.status == 'CANCELLED' %}bg-danger
+                        {% else %}bg-secondary{% endif %}">
+                        {{ request_obj.get_status_display }}
+                    </span>
+                </div>
+                <p class="text-muted mb-0">
+                    Event: <strong><a href="{% url 'events:event_detail' pk=event.pk %}" class="text-decoration-none">{{ event.title }}</a></strong>
+                    &bull; Location Zone: <strong>{{ request_obj.location_zone }}</strong>
+                    {% if request_obj.team %}&bull; Squad: <strong>{{ request_obj.team.name }}</strong>{% endif %}
+                </p>
+            </div>
+
+            {% if can_manage and request_obj.status in 'OPEN,PARTIALLY_FILLED' %}
+                <form method="post" action="{% url 'notifications:manpower_cancel' request_id=request_obj.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Cancel this manpower request?">
+                        Cancel Request
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if request_obj.description %}
+            <div class="p-3 bg-light rounded text-dark mb-4">
+                {{ request_obj.description|linebreaks }}
+            </div>
+        {% endif %}
+
+        <div class="row g-3 border-top pt-3">
+            <div class="col-md-3">
+                <small class="text-muted d-block">Reporting Schedule</small>
+                <span class="fw-bold">{{ request_obj.reporting_date|date:"M d, Y" }}</span><br>
+                <small class="text-muted">{{ request_obj.reporting_time|time:"H:i" }}{% if request_obj.end_time %} - {{ request_obj.end_time|time:"H:i" }}{% endif %}</small>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Requested Quantity</small>
+                <span class="h5 fw-bold text-dark">{{ request_obj.quantity }}</span> volunteers
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Confirmed Positions</small>
+                <span class="h5 fw-bold text-success">{{ request_obj.confirmed_count }}</span> confirmed
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Remaining Openings</small>
+                <span class="h5 fw-bold {% if request_obj.remaining_positions > 0 %}text-primary{% else %}text-muted{% endif %}">
+                    {{ request_obj.remaining_positions }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Volunteer Action Card (If Volunteer has not responded or has responded) -->
+<div class="card shadow-sm border-0 mb-4 border-top border-primary border-4">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-2">Volunteer Response</h5>
+        {% if my_response %}
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    Your current status: 
+                    <span class="badge 
+                        {% if my_response.response_status == 'CONFIRMED' %}bg-success
+                        {% elif my_response.response_status == 'ACCEPTED' %}bg-primary
+                        {% elif my_response.response_status == 'DECLINED' %}bg-danger
+                        {% else %}bg-secondary{% endif %} fs-6">
+                        {{ my_response.get_response_status_display }}
+                    </span>
+                    {% if my_response.response_status == 'CONFIRMED' %}
+                        <p class="text-success small mb-0 mt-1">You are confirmed for this assignment. Please report on time!</p>
+                    {% elif my_response.response_status == 'ACCEPTED' %}
+                        <p class="text-muted small mb-0 mt-1">You accepted this request. Waiting for manager confirmation.</p>
+                    {% endif %}
+                </div>
+                {% if my_response.response_status != 'CONFIRMED' and request_obj.status in 'OPEN,PARTIALLY_FILLED' %}
+                    <form method="post" action="{% url 'notifications:manpower_respond' request_id=request_obj.pk %}" class="d-flex gap-2">
+                        {% csrf_token %}
+                        {% if my_response.response_status != 'ACCEPTED' %}
+                            <button type="submit" name="action" value="accept" class="btn btn-success btn-sm">Accept Duty</button>
+                        {% endif %}
+                        {% if my_response.response_status != 'DECLINED' %}
+                            <button type="submit" name="action" value="decline" class="btn btn-outline-danger btn-sm">Decline</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
+        {% else %}
+            {% if request_obj.status in 'OPEN,PARTIALLY_FILLED' %}
+                <p class="text-muted mb-3">Are you available to assist with this operational duty?</p>
+                <form method="post" action="{% url 'notifications:manpower_respond' request_id=request_obj.pk %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="accept" class="btn btn-success">Accept Duty</button>
+                    <button type="submit" name="action" value="decline" class="btn btn-outline-danger">Decline</button>
+                </form>
+            {% else %}
+                <p class="text-muted mb-0">This manpower request is closed or fully filled.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- Manager Review of Responses -->
+{% if can_manage %}
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Volunteer Responses ({{ responses.count }})</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if responses %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Volunteer</th>
+                                <th>Response Status</th>
+                                <th>Responded At</th>
+                                <th>Confirmed By</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in responses %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ r.volunteer.get_full_name|default:r.volunteer.username }}</div>
+                                        <div class="small text-muted">@{{ r.volunteer.username }} &bull; {{ r.volunteer.email }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if r.response_status == 'CONFIRMED' %}bg-success
+                                            {% elif r.response_status == 'ACCEPTED' %}bg-primary
+                                            {% elif r.response_status == 'DECLINED' %}bg-danger
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ r.get_response_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="small text-muted">{{ r.responded_at|date:"M d, H:i"|default:"-" }}</td>
+                                    <td class="small text-muted">{{ r.confirmed_by.username|default:"-" }}</td>
+                                    <td class="text-end">
+                                        {% if r.response_status == 'ACCEPTED' and request_obj.remaining_positions > 0 %}
+                                            <form method="post" action="{% url 'notifications:manpower_confirm_response' response_id=r.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-success btn-sm">Confirm Volunteer</button>
+                                            </form>
+                                        {% elif r.response_status == 'CONFIRMED' %}
+                                            <span class="badge bg-light text-success border">Confirmed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">
+                    No volunteer responses recorded yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

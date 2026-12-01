@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Pool &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Volunteer Pool</span>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">Volunteer Pool</h1>
+        <p class="text-muted mb-0">
+            Browse available volunteers, skills, system Volunteer IDs, and shift assignments.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="{% url 'operations:ml_recommend' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-stars me-1"></i> ML Recommender
+        </a>
+        {% if is_admin %}
+        <a href="{% url 'accounts:admin_volunteer_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i> Register Volunteer
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Search -->
+<div class="card border shadow-sm p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by name, username, or operational skill...">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary btn-sm w-100">Search</button>
+        </div>
+        {% if search_query %}
+        <div class="col-md-2">
+            <a href="{% url 'operations:volunteer_list' %}" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Volunteer Name</th>
+                    <th>Volunteer ID</th>
+                    <th>Skills</th>
+                    <th>Experience &amp; Attendance</th>
+                    <th>Active Shifts</th>
+                    <th>Contact</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in volunteers %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-dark">{{ v.profile.full_name|default:v.get_full_name|default:v.username }}</div>
+                        <small class="text-muted">@{{ v.username }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-primary border font-monospace">
+                            {{ v.volunteer_profile.volunteer_id|default:"VOL-PENDING" }}
+                        </span>
+                    </td>
+                    <td class="small text-muted" style="max-width: 280px;">
+                        {{ v.volunteer_profile.skills|default:"General support" }}
+                    </td>
+                    <td class="small">
+                        {% if v.volunteer_profile %}
+                        <span class="fw-semibold text-dark">{{ v.volunteer_profile.attended_events }}/{{ v.volunteer_profile.total_events }}</span>
+                        <span class="text-muted">({{ v.volunteer_profile.attendance_rate }}%)</span>
+                        {% else %}
+                        <span class="text-muted">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary-subtle text-secondary border">
+                            {{ v.volunteer_assignments.count }} assignments
+                        </span>
+                    </td>
+                    <td class="small text-muted">
+                        <div>{{ v.email }}</div>
+                        <div>{{ v.profile.phone_number|default:"" }}</div>
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'operations:volunteer_detail' v.id %}" class="btn btn-sm btn-outline-primary py-1 px-2" title="View Profile &amp; Availability">
+                            View Profile &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No volunteers found matching your query.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

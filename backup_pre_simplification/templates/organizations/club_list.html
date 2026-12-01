@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Clubs - {{ organization.name }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'organizations:organization_list' %}">Organizations</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'organizations:organization_detail' pk=organization.pk %}">{{ organization.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Clubs</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Clubs &amp; Societies</h2>
+        <p class="text-muted mb-0">Central and departmental student clubs active under {{ organization.name }}.</p>
+    </div>
+    {% if can_manage %}
+        <div class="mt-3 mt-md-0">
+            <a href="{% url 'organizations:club_add' pk=organization.pk %}" class="btn btn-success btn-sm fw-semibold">
+                + Add Club
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for club in clubs %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title fw-bold mb-0 text-dark">{{ club.name }}</h5>
+                        <span class="badge {% if club.club_type == 'CENTRAL' %}bg-primary{% else %}bg-secondary{% endif %}">
+                            {{ club.get_club_type_display }}
+                        </span>
+                    </div>
+
+                    <div class="small text-muted mb-2">
+                        {% if club.department %}
+                            <span><strong>Dept:</strong> {{ club.department.name }}</span>
+                            {% if club.sub_department %}
+                                <br><span><strong>Sub-Dept:</strong> {{ club.sub_department.name }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-light text-dark border">Central Organization Club</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="card-text text-muted small flex-grow-1">
+                        {{ club.description|default:"No description provided." }}
+                    </p>
+
+                    <div class="border-top pt-2 mt-2 d-flex justify-content-between align-items-center small text-secondary">
+                        <span><strong>{{ club.memberships.count }}</strong> member(s)</span>
+                        {% if can_manage %}
+                            <a href="{% url 'organizations:club_edit' pk=organization.pk club_pk=club.pk %}" class="btn btn-outline-secondary btn-sm">
+                                Edit Club
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5 bg-white rounded shadow-sm border">
+                <h5 class="text-muted mb-2">No clubs registered yet.</h5>
+                <p class="text-secondary small mb-3">Add central bodies like SAC or departmental societies.</p>
+                {% if can_manage %}
+                    <a href="{% url 'organizations:club_add' pk=organization.pk %}" class="btn btn-success btn-sm">Add First Club</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

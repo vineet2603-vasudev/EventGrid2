@@ -1,0 +1,1638 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}EventGrid &mdash; Discover Events. Experience More.{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ==============================================================================
+   Landing Page Scoped Styles (EventGrid SaaS Aesthetic)
+   Colors: #FFFFFF (bg), #F5F6F8 (canvas), #172033 (navy), #64748B (slate), #3157D5 (accent)
+   ============================================================================== */
+
+/* Section Spacing & Headings */
+.landing-section {
+    padding: 4.5rem 0;
+}
+.landing-section-alt {
+    padding: 4.5rem 0;
+    background-color: #F8FAFC;
+    border-top: 1px solid var(--eg-border);
+    border-bottom: 1px solid var(--eg-border);
+}
+.section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background-color: var(--eg-accent-subtle);
+    color: var(--eg-accent);
+    margin-bottom: 0.75rem;
+}
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--eg-text-primary);
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+}
+.section-subtitle {
+    color: var(--eg-text-secondary);
+    font-size: 1rem;
+    max-width: 620px;
+    margin: 0.5rem auto 0 auto;
+    line-height: 1.6;
+}
+
+/* ==============================================================================
+   Scroll Reveal Animation Effects (Modern SaaS Entrance)
+   ============================================================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-28px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal-right {
+    opacity: 0;
+    transform: translateX(28px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal.is-revealed,
+.reveal-left.is-revealed,
+.reveal-right.is-revealed,
+.reveal-scale.is-revealed {
+    opacity: 1 !important;
+    transform: translate(0) scale(1) !important;
+}
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+.reveal-delay-5 { transition-delay: 0.40s; }
+.reveal-delay-6 { transition-delay: 0.48s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal-left, .reveal-right, .reveal-scale {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* 1. Hero Section */
+.hero-wrapper {
+    position: relative;
+    padding: 3.5rem 0 4rem 0;
+}
+.hero-banner-card {
+    position: relative;
+    border-radius: var(--eg-radius-lg);
+    overflow: hidden;
+    background: #0F172A;
+    box-shadow: 0 12px 36px -10px rgba(15, 23, 42, 0.18);
+    min-height: 380px;
+    display: flex;
+    align-items: flex-end;
+}
+.hero-banner-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.38;
+    filter: saturate(1.1);
+}
+.hero-banner-overlay {
+    position: relative;
+    z-index: 2;
+    padding: 2.5rem;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.1) 0%, rgba(15, 23, 42, 0.88) 100%);
+}
+.hero-stat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--eg-border);
+    border-radius: var(--eg-radius-md);
+    padding: 1.25rem;
+    box-shadow: var(--eg-shadow-sm);
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hero-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--eg-shadow-card);
+}
+.hero-stat-num {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--eg-accent);
+    line-height: 1;
+}
+
+/* 2. Event Cards (Featured & Upcoming) */
+.event-card {
+    background: #FFFFFF;
+    border: 1px solid var(--eg-border);
+    border-radius: var(--eg-radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-shadow: var(--eg-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+    border-color: #CBD5E1;
+}
+.event-card-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    background-color: #F1F5F9;
+    overflow: hidden;
+}
+.event-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+.event-card:hover .event-card-img {
+    transform: scale(1.03);
+}
+.event-badge-cat {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(4px);
+    color: #FFFFFF;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+}
+.event-badge-status {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+}
+.event-card-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+.event-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--eg-text-primary);
+    margin-bottom: 0.5rem;
+    line-height: 1.35;
+    text-decoration: none;
+}
+.event-card-title:hover {
+    color: var(--eg-accent);
+}
+.event-meta-item {
+    font-size: 0.8rem;
+    color: var(--eg-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+}
+
+/* Category Filter Pills */
+.cat-pill {
+    padding: 0.4rem 0.95rem;
+    border-radius: 9999px;
+    font-size: 0.825rem;
+    font-weight: 500;
+    border: 1px solid var(--eg-border);
+    background: #FFFFFF;
+    color: var(--eg-text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.cat-pill:hover {
+    background: #F8FAFC;
+    color: var(--eg-text-primary);
+    border-color: #CBD5E1;
+}
+.cat-pill.active {
+    background: var(--eg-accent);
+    color: #FFFFFF;
+    border-color: var(--eg-accent);
+}
+
+/* 3. Interactive Monthly Calendar */
+.calendar-card {
+    background: #FFFFFF;
+    border: 1px solid var(--eg-border);
+    border-radius: var(--eg-radius-lg);
+    box-shadow: var(--eg-shadow-sm);
+    overflow: hidden;
+}
+.calendar-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--eg-border);
+    background: #FAFAFA;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.calendar-grid-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--eg-border);
+    padding: 0.6rem 0;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--eg-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.calendar-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--eg-border);
+    gap: 1px;
+}
+.calendar-day-cell {
+    background: #FFFFFF;
+    min-height: 72px;
+    padding: 0.4rem 0.5rem;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    display: flex;
+    flex-direction: column;
+}
+.calendar-day-cell:hover {
+    background: #F1F5F9;
+}
+.calendar-day-cell.other-month {
+    background: #FDFDFD;
+    opacity: 0.45;
+}
+.calendar-day-cell.selected {
+    background: #EEF2FF !important;
+    outline: 2px solid var(--eg-accent);
+    outline-offset: -2px;
+    z-index: 2;
+}
+.calendar-day-cell.today .day-number {
+    background: var(--eg-accent);
+    color: #FFFFFF;
+    border-radius: 9999px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+.day-number {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--eg-text-primary);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.event-dot-wrap {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+}
+.cal-event-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--eg-accent);
+    display: inline-block;
+}
+.cal-event-badge {
+    font-size: 0.65rem;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background-color: var(--eg-accent-subtle);
+    color: var(--eg-accent);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    max-width: 100%;
+}
+
+/* Calendar Selected Date Event Panel */
+.calendar-detail-panel {
+    background: #FFFFFF;
+    border: 1px solid var(--eg-border);
+    border-radius: var(--eg-radius-lg);
+    box-shadow: var(--eg-shadow-sm);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.calendar-detail-header {
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px solid var(--eg-border);
+    background: #FAFAFA;
+}
+.calendar-detail-body {
+    padding: 1.25rem;
+    overflow-y: auto;
+    max-height: 480px;
+    flex-grow: 1;
+}
+.cal-item-card {
+    border: 1px solid var(--eg-border);
+    border-radius: var(--eg-radius-md);
+    padding: 1rem;
+    margin-bottom: 0.85rem;
+    background: #FFFFFF;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cal-item-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: var(--eg-shadow-sm);
+}
+
+/* 4. Event Memories Gallery */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+.gallery-card {
+    position: relative;
+    border-radius: var(--eg-radius-md);
+    overflow: hidden;
+    height: 230px;
+    cursor: pointer;
+    background-color: #0F172A;
+    box-shadow: var(--eg-shadow-sm);
+}
+.gallery-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease, opacity 0.25s ease;
+}
+.gallery-card:hover .gallery-img {
+    transform: scale(1.06);
+    opacity: 0.85;
+}
+.gallery-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 40%, rgba(15, 23, 42, 0.85) 100%);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color: #FFFFFF;
+    transition: background 0.2s ease;
+}
+.gallery-card:hover .gallery-overlay {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.2) 20%, rgba(15, 23, 42, 0.92) 100%);
+}
+.gallery-expand-icon {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(4px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: #FFFFFF;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: all 0.2s ease;
+}
+.gallery-card:hover .gallery-expand-icon {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Lightbox Modal */
+.lightbox-modal {
+    display: none;
+    position: fixed;
+    z-index: 1060;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+.lightbox-modal.active {
+    display: flex;
+}
+.lightbox-content {
+    max-width: 900px;
+    width: 100%;
+    background: #000000;
+    border-radius: var(--eg-radius-lg);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+.lightbox-img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    background: #0F172A;
+    display: block;
+}
+.lightbox-meta {
+    padding: 1rem 1.25rem;
+    background: #1E293B;
+    color: #FFFFFF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.lightbox-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.lightbox-close-btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* 5. About Feature Cards */
+.pillar-card {
+    background: #FFFFFF;
+    border: 1px solid var(--eg-border);
+    border-radius: var(--eg-radius-lg);
+    padding: 1.75rem;
+    height: 100%;
+    box-shadow: var(--eg-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.pillar-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--eg-shadow-card);
+}
+.pillar-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--eg-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 1.15rem;
+}
+
+/* Smooth anchor scrolling offset */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 75px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="landing-page-container">
+
+    <!-- =========================================================================
+         1. HERO SECTION (#hero)
+         Headline, Supporting Copy, Action CTAs & Highlights Counters Bar
+         ========================================================================= -->
+    <section class="hero-wrapper" id="hero">
+        <div class="container">
+            <div class="row align-items-center g-4 mb-4">
+                <div class="col-lg-7 reveal-left">
+                    <!-- Brand Tagline Badge -->
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 rounded-pill border bg-white small text-secondary shadow-sm">
+                        <span class="badge bg-primary" style="font-size: 0.7rem; font-weight: 600;">EVENTGRID</span>
+                        <span class="fw-medium text-dark">Plan. Organize. Coordinate. Execute.</span>
+                    </div>
+
+                    <!-- Main Headline -->
+                    <h1 class="display-4 fw-bold text-dark mb-3" style="letter-spacing: -0.03em; line-height: 1.15;">
+                        Discover Events.<br>
+                        <span style="color: var(--eg-accent);">Experience More.</span>
+                    </h1>
+
+                    <!-- Supporting Text -->
+                    <p class="lead text-secondary mb-4" style="font-size: 1.1rem; line-height: 1.6; max-width: 580px;">
+                        Explore upcoming campus hackathons, cultural festivals, technical workshops, and athletic meets. Register in seconds, stay informed with real-time updates, and engage in campus life with complete ease.
+                    </p>
+
+                    <!-- Primary CTAs -->
+                    <div class="d-flex align-items-center gap-3 flex-wrap mb-4">
+                        <a href="#upcoming" class="btn btn-primary btn-lg px-4 shadow-sm">
+                            <i class="bi bi-compass me-2"></i> Explore Events
+                        </a>
+                        <a href="#calendar" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="bi bi-calendar3 me-2"></i> View Event Calendar
+                        </a>
+                    </div>
+
+                    <!-- Quick Verification Indicators -->
+                    <div class="d-flex align-items-center gap-3 text-secondary small flex-wrap">
+                        <span><i class="bi bi-check-circle-fill text-success me-1"></i> Instant Registration</span>
+                        <span><i class="bi bi-shield-check text-primary me-1"></i> 4 Role Architecture</span>
+                        <span><i class="bi bi-person-badge text-dark me-1"></i> Verified Volunteer IDs</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 reveal-right">
+                    <!-- Hero Banner Visual Card -->
+                    {% with hero_ev=featured_events.0 %}
+                    <div class="hero-banner-card">
+                        <img src="{% if hero_ev %}{{ hero_ev.cover_image_url }}{% else %}https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80{% endif %}" 
+                             alt="{% if hero_ev %}{{ hero_ev.title }}{% else %}Campus Events Discovery{% endif %}" 
+                             class="hero-banner-img">
+                        <div class="hero-banner-overlay">
+                            <span class="badge bg-primary mb-2">CAMPUS HIGHLIGHT</span>
+                            {% if hero_ev %}
+                            <h3 class="h5 fw-bold text-white mb-1">{{ hero_ev.title }}</h3>
+                            <p class="text-white-50 small mb-3">
+                                {{ hero_ev.description|truncatewords:16|default:"Join campus innovators, clubs, and students for this flagship event." }}
+                            </p>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="badge bg-white text-dark small py-1 px-2">{{ hero_ev.start_date|date:"M d, Y" }}</span>
+                                <a href="{% url 'events:event_detail' hero_ev.id %}" class="btn btn-sm btn-light fw-medium">
+                                    View Event &rarr;
+                                </a>
+                            </div>
+                            {% else %}
+                            <h3 class="h5 fw-bold text-white mb-1">Campus Events &amp; Fests</h3>
+                            <p class="text-white-50 small mb-3">
+                                Discover upcoming hackathons, cultural nights, and technical workshops.
+                            </p>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="badge bg-white text-dark small py-1 px-2">Season 2026</span>
+                                <a href="#upcoming" class="btn btn-sm btn-light fw-medium">
+                                    Browse Upcoming &rarr;
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endwith %}
+                </div>
+            </div>
+
+            <!-- Quick Highlight Counters Bar -->
+            <div class="row g-3 mt-2">
+                <div class="col-6 col-md-3 reveal reveal-delay-1">
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-num">{{ total_events_count|default:"8" }}+</div>
+                        <div class="fw-semibold text-dark small mt-1">Events Managed</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Hackathons, expos &amp; meets</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 reveal reveal-delay-2">
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-num">{{ total_participants_count|default:"48" }}+</div>
+                        <div class="fw-semibold text-dark small mt-1">Active Registrations</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Student &amp; attendee sign-ups</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 reveal reveal-delay-3">
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-num">{{ active_categories_count|default:"5" }}</div>
+                        <div class="fw-semibold text-dark small mt-1">Event Categories</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Tech, Cultural, Sports &amp; More</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 reveal reveal-delay-4">
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-num text-success">100%</div>
+                        <div class="fw-semibold text-dark small mt-1">Audit Trail Verified</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Volunteer punch-in check-ins</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         2. FEATURED EVENTS SECTION (#featured)
+         Highlight Top Signature Events with Photographs & Direct Links
+         ========================================================================= -->
+    <section class="landing-section-alt" id="featured">
+        <div class="container">
+            <div class="text-center mb-5 reveal">
+                <div class="section-tag"><i class="bi bi-star-fill"></i> Spotlight</div>
+                <h2 class="section-title">Featured Events</h2>
+                <p class="section-subtitle">
+                    Signature campus experiences, headline hackathons, and multi-day celebrations you cannot miss.
+                </p>
+            </div>
+
+            {% if featured_events %}
+            <div class="row g-4 justify-content-center">
+                {% for ev in featured_events %}
+                <div class="col-md-6 col-lg-4 reveal reveal-delay-{{ forloop.counter }}">
+                    <div class="event-card">
+                        <div class="event-card-img-wrap">
+                            <img src="{{ ev.cover_image_url }}" 
+                                 alt="{{ ev.title }}" 
+                                 class="event-card-img"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80';">
+                            <span class="event-badge-cat">{{ ev.get_category_display }}</span>
+                            <span class="event-badge-status {% if ev.is_registration_open %}bg-success text-white{% else %}bg-secondary text-white{% endif %}">
+                                {% if ev.is_registration_open %}Registration Open{% else %}Registration Closed{% endif %}
+                            </span>
+                        </div>
+                        <div class="event-card-body">
+                            <a href="{% url 'events:event_detail' ev.id %}" class="event-card-title">
+                                {{ ev.title }}
+                            </a>
+                            <div class="event-meta-item">
+                                <i class="bi bi-calendar3 text-primary"></i>
+                                <span>{{ ev.start_date|date:"D, M d, Y" }}{% if ev.start_date != ev.end_date %} &ndash; {{ ev.end_date|date:"M d" }}{% endif %}</span>
+                            </div>
+                            <div class="event-meta-item">
+                                <i class="bi bi-clock text-secondary"></i>
+                                <span>{{ ev.start_time|time:"g:i A" }} &ndash; {{ ev.end_time|time:"g:i A" }}</span>
+                            </div>
+                            <div class="event-meta-item mb-2">
+                                <i class="bi bi-geo-alt text-danger"></i>
+                                <span class="text-truncate">{{ ev.venue }}</span>
+                            </div>
+                            <p class="text-secondary small mb-3 flex-grow-1" style="line-height: 1.5;">
+                                {{ ev.description|truncatewords:18|default:"Join students and faculty for an unforgettable campus event." }}
+                            </p>
+                            <div class="pt-2 border-top d-flex align-items-center justify-content-between mt-auto">
+                                <span class="small text-muted">
+                                    <i class="bi bi-people me-1"></i>{{ ev.active_registrations_count }}{% if ev.max_participants %}/{{ ev.max_participants }}{% endif %} Registered
+                                </span>
+                                <a href="{% url 'events:event_detail' ev.id %}" class="btn btn-sm btn-primary px-3">
+                                    View Details &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <!-- Empty state for featured events -->
+            <div class="card p-5 text-center bg-white border mx-auto" style="max-width: 560px;">
+                <i class="bi bi-calendar-event fs-1 text-muted mb-3"></i>
+                <h5 class="fw-bold text-dark">No Featured Events</h5>
+                <p class="text-secondary small mb-3">Check back soon for new signature events, or explore our upcoming schedule below.</p>
+                <a href="#upcoming" class="btn btn-outline-primary btn-sm align-self-center">Explore Upcoming Events</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         3. UPCOMING EVENTS SECTION (#upcoming)
+         Dynamic Grid with Instant Client-Side Category Filtering & Live Search
+         ========================================================================= -->
+    <section class="landing-section" id="upcoming">
+        <div class="container">
+            <div class="text-center mb-4 reveal">
+                <div class="section-tag"><i class="bi bi-compass"></i> Discover</div>
+                <h2 class="section-title">Upcoming Events</h2>
+                <p class="section-subtitle">
+                    Find and participate in student competitions, guest lectures, sports meets, and hands-on workshops.
+                </p>
+            </div>
+
+            <!-- Filter Pills & Search Bar -->
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 mb-4 reveal">
+                <!-- Category Filter Pills -->
+                <div class="d-flex align-items-center gap-2 flex-wrap" id="categoryFilterContainer">
+                    <button type="button" class="cat-pill active" data-filter="ALL">All Events</button>
+                    {% for code, label in categories %}
+                    <button type="button" class="cat-pill" data-filter="{{ code }}">{{ label }}</button>
+                    {% endfor %}
+                </div>
+
+                <!-- Instant Search Input -->
+                <div class="input-group" style="max-width: 280px;">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" 
+                           class="form-control border-start-0 ps-0" 
+                           id="eventSearchInput" 
+                           placeholder="Search events or venues..."
+                           aria-label="Search events">
+                </div>
+            </div>
+
+            <!-- Upcoming Events Card Grid -->
+            {% if upcoming_events %}
+            <div class="row g-4" id="upcomingEventsGrid">
+                {% for ev in upcoming_events %}
+                <div class="col-md-6 col-lg-4 event-item-wrapper reveal reveal-delay-{{ forloop.counter }}" 
+                     data-category="{{ ev.category }}" 
+                     data-title="{{ ev.title|lower }}" 
+                     data-venue="{{ ev.venue|lower }}"
+                     data-description="{{ ev.description|lower }}">
+                    <div class="event-card">
+                        <div class="event-card-img-wrap">
+                            <img src="{{ ev.cover_image_url }}" 
+                                 alt="{{ ev.title }}" 
+                                 class="event-card-img"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80';">
+                            <span class="event-badge-cat">{{ ev.get_category_display }}</span>
+                            <span class="event-badge-status {% if ev.is_registration_open %}bg-success text-white{% else %}bg-secondary text-white{% endif %}">
+                                {% if ev.is_registration_open %}Open for Registration{% else %}Closed{% endif %}
+                            </span>
+                        </div>
+                        <div class="event-card-body">
+                            <a href="{% url 'events:event_detail' ev.id %}" class="event-card-title">
+                                {{ ev.title }}
+                            </a>
+                            <div class="event-meta-item">
+                                <i class="bi bi-calendar3 text-primary"></i>
+                                <span>{{ ev.start_date|date:"D, M d, Y" }}</span>
+                            </div>
+                            <div class="event-meta-item">
+                                <i class="bi bi-clock text-secondary"></i>
+                                <span>{{ ev.start_time|time:"g:i A" }} &ndash; {{ ev.end_time|time:"g:i A" }}</span>
+                            </div>
+                            <div class="event-meta-item mb-2">
+                                <i class="bi bi-geo-alt text-danger"></i>
+                                <span class="text-truncate">{{ ev.venue }}</span>
+                            </div>
+                            <p class="text-secondary small mb-3 flex-grow-1" style="line-height: 1.5;">
+                                {{ ev.description|truncatewords:16|default:"Explore event details, agenda schedule, and register online." }}
+                            </p>
+                            <div class="pt-2 border-top d-flex align-items-center justify-content-between mt-auto">
+                                <span class="small text-muted">
+                                    <i class="bi bi-ticket-perforated me-1"></i>{{ ev.active_registrations_count }} Registered
+                                </span>
+                                <a href="{% url 'events:event_detail' ev.id %}" class="btn btn-sm btn-outline-primary px-3">
+                                    View Details &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Filter Empty State (Hidden by default) -->
+            <div id="noEventsMatchMessage" class="card p-5 text-center bg-white border mt-4 d-none">
+                <i class="bi bi-search fs-2 text-muted mb-2"></i>
+                <h6 class="fw-bold text-dark">No Events Match Your Filter</h6>
+                <p class="text-secondary small mb-3">Try choosing another category or clearing the search keyword.</p>
+                <button type="button" class="btn btn-sm btn-outline-secondary align-self-center" id="clearFilterBtn">
+                    Reset Filters
+                </button>
+            </div>
+
+            {% else %}
+            <!-- General Empty State -->
+            <div class="card p-5 text-center bg-white border mx-auto" style="max-width: 560px;">
+                <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+                <h5 class="fw-bold text-dark">No Upcoming Events Scheduled</h5>
+                <p class="text-secondary small mb-3">Organizers are currently scheduling future campus events. Check back soon!</p>
+                {% if user.is_authenticated and user.profile.is_manager %}
+                <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-sm align-self-center">Create New Event</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         4. INTERACTIVE MONTHLY EVENT CALENDAR SECTION (#calendar)
+         Pure Vanilla JS Calendar with Month Switching, Date Highlighting & Event Panel
+         ========================================================================= -->
+    <section class="landing-section-alt" id="calendar">
+        <div class="container">
+            <div class="text-center mb-5 reveal">
+                <div class="section-tag"><i class="bi bi-calendar-week"></i> Interactive Schedule</div>
+                <h2 class="section-title">Event Calendar</h2>
+                <p class="section-subtitle">
+                    Browse events across the month. Click any date with scheduled events to preview the itinerary and venue details.
+                </p>
+            </div>
+
+            <div class="row g-4 reveal">
+                <!-- Left Column: Calendar Grid -->
+                <div class="col-lg-7">
+                    <div class="calendar-card">
+                        <!-- Calendar Header Controls -->
+                        <div class="calendar-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="fw-bold text-dark mb-0" id="calMonthYearLabel">December 2026</h5>
+                                <span class="badge bg-light text-secondary border small" id="calEventsCountBadge">0 events</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-secondary px-2" id="calPrevBtn" title="Previous Month">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary px-2" id="calTodayBtn">
+                                    Today
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary px-2" id="calNextBtn" title="Next Month">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 7 Days of the Week Header -->
+                        <div class="calendar-grid-header">
+                            <div>Sun</div>
+                            <div>Mon</div>
+                            <div>Tue</div>
+                            <div>Wed</div>
+                            <div>Thu</div>
+                            <div>Fri</div>
+                            <div>Sat</div>
+                        </div>
+
+                        <!-- Days Cells Grid (Injected via Vanilla JS) -->
+                        <div class="calendar-days-grid" id="calendarDaysGrid">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+
+                        <!-- Legend Footer -->
+                        <div class="p-2 px-3 bg-light border-top d-flex align-items-center justify-content-between small text-muted">
+                            <div class="d-flex align-items-center gap-3">
+                                <span><span class="d-inline-block rounded-circle bg-primary me-1" style="width: 8px; height: 8px;"></span> Today</span>
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background-color: var(--eg-accent);"></span> Scheduled Event</span>
+                            </div>
+                            <span class="d-none d-sm-inline">Click any date to inspect details</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Selected Date Event Panel -->
+                <div class="col-lg-5">
+                    <div class="calendar-detail-panel">
+                        <div class="calendar-detail-header d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.04em;">Selected Date</div>
+                                <h6 class="fw-bold text-dark mb-0" id="selectedDateTitle">Loading schedule...</h6>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="selectedDateCountBadge">0 Events</span>
+                        </div>
+
+                        <div class="calendar-detail-body" id="selectedDateEventsList">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         5. EVENT PHOTOGRAPHY GALLERY ("Event Memories") (#gallery)
+         Modern Grid Layout with Pure Vanilla JS Lightbox Modal
+         ========================================================================= -->
+    <section class="landing-section" id="gallery">
+        <div class="container">
+            <div class="text-center mb-5 reveal">
+                <div class="section-tag"><i class="bi bi-images"></i> Memories</div>
+                <h2 class="section-title">Event Memories</h2>
+                <p class="section-subtitle">
+                    Capturing high-energy moments, student achievements, and unforgettable memories from our campus events.
+                </p>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div class="gallery-grid">
+                <!-- Photo 1: Hackathon Coding Sprint -->
+                <div class="gallery-card reveal reveal-delay-1" 
+                     data-img="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1600&q=80"
+                     data-title="24-Hour Code Sprint & Mentorship"
+                     data-category="Technical &bull; Apex Hackathon">
+                    <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80" 
+                         alt="Hackathon Coding Sprint" 
+                         class="gallery-img"
+                         loading="lazy">
+                    <span class="gallery-expand-icon"><i class="bi bi-arrows-fullscreen"></i></span>
+                    <div class="gallery-overlay">
+                        <span class="badge bg-primary mb-1 align-self-start" style="font-size: 0.65rem;">TECHNICAL</span>
+                        <h6 class="fw-bold mb-0 text-white">24-Hour Code Sprint</h6>
+                        <small class="text-white-50">Apex Hackathon 2026</small>
+                    </div>
+                </div>
+
+                <!-- Photo 2: Cultural Symphony & Concert -->
+                <div class="gallery-card reveal reveal-delay-2" 
+                     data-img="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=80"
+                     data-title="Annual Cultural Symphony & Gala Stage"
+                     data-category="Cultural &bull; Amphitheatre Night">
+                    <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80" 
+                         alt="Cultural Symphony Stage" 
+                         class="gallery-img"
+                         loading="lazy">
+                    <span class="gallery-expand-icon"><i class="bi bi-arrows-fullscreen"></i></span>
+                    <div class="gallery-overlay">
+                        <span class="badge bg-warning text-dark mb-1 align-self-start" style="font-size: 0.65rem;">CULTURAL</span>
+                        <h6 class="fw-bold mb-0 text-white">Cultural Symphony Gala</h6>
+                        <small class="text-white-50">Amphitheatre Stage Night</small>
+                    </div>
+                </div>
+
+                <!-- Photo 3: Autonomous Robotics & Drone Expo -->
+                <div class="gallery-card reveal reveal-delay-3" 
+                     data-img="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1600&q=80"
+                     data-title="Autonomous Robotics & Drone Arena"
+                     data-category="Workshop &bull; Robotics Club">
+                    <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80" 
+                         alt="Robotics & Drone Arena" 
+                         class="gallery-img"
+                         loading="lazy">
+                    <span class="gallery-expand-icon"><i class="bi bi-arrows-fullscreen"></i></span>
+                    <div class="gallery-overlay">
+                        <span class="badge bg-info text-dark mb-1 align-self-start" style="font-size: 0.65rem;">WORKSHOP</span>
+                        <h6 class="fw-bold mb-0 text-white">RoboWars Arena Trials</h6>
+                        <small class="text-white-50">Hardware &amp; Drone Lab</small>
+                    </div>
+                </div>
+
+                <!-- Photo 4: Track & Field Athletics Meet -->
+                <div class="gallery-card reveal reveal-delay-4" 
+                     data-img="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1600&q=80"
+                     data-title="Inter-Collegiate Athletics Championship"
+                     data-category="Sports &bull; Main Sports Complex">
+                    <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=800&q=80" 
+                         alt="Athletics Championship" 
+                         class="gallery-img"
+                         loading="lazy">
+                    <span class="gallery-expand-icon"><i class="bi bi-arrows-fullscreen"></i></span>
+                    <div class="gallery-overlay">
+                        <span class="badge bg-danger mb-1 align-self-start" style="font-size: 0.65rem;">SPORTS</span>
+                        <h6 class="fw-bold mb-0 text-white">Track &amp; Field Finals</h6>
+                        <small class="text-white-50">Campus Stadium Track</small>
+                    </div>
+                </div>
+
+                <!-- Photo 5: Tech Careers & Alumni Summit -->
+                <div class="gallery-card reveal reveal-delay-5" 
+                     data-img="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&q=80"
+                     data-title="Global Tech Careers Keynote Auditorium"
+                     data-category="Conference &bull; Alumni Summit">
+                    <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80" 
+                         alt="Alumni Summit Auditorium" 
+                         class="gallery-img"
+                         loading="lazy">
+                    <span class="gallery-expand-icon"><i class="bi bi-arrows-fullscreen"></i></span>
+                    <div class="gallery-overlay">
+                        <span class="badge bg-secondary mb-1 align-self-start" style="font-size: 0.65rem;">CONFERENCE</span>
+                        <h6 class="fw-bold mb-0 text-white">Global Careers Summit</h6>
+                        <small class="text-white-50">Auditorium Main Hall</small>
+                    </div>
+                </div>
+
+                <!-- Photo 6: Grand Finale & Awards Showcase -->
+                <div class="gallery-card reveal reveal-delay-6" 
+                     data-img="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1600&q=80"
+                     data-title="Awards Showcase & Certificate Felicitation"
+                     data-category="Celebration &bull; Campus Center">
+                    <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80" 
+                         alt="Awards Showcase" 
+                         class="gallery-img"
+                         loading="lazy">
+                    <span class="gallery-expand-icon"><i class="bi bi-arrows-fullscreen"></i></span>
+                    <div class="gallery-overlay">
+                        <span class="badge bg-success mb-1 align-self-start" style="font-size: 0.65rem;">CEREMONY</span>
+                        <h6 class="fw-bold mb-0 text-white">Awards &amp; Felicitation</h6>
+                        <small class="text-white-50">Grand Finale Showcase</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PURE VANILLA JS LIGHTBOX PREVIEW MODAL -->
+    <div class="lightbox-modal" id="galleryLightboxModal" role="dialog" aria-modal="true" aria-label="Photo Preview">
+        <div class="lightbox-content">
+            <button type="button" class="lightbox-close-btn" id="lightboxCloseBtn" aria-label="Close Preview">&times;</button>
+            <img src="" alt="" class="lightbox-img" id="lightboxModalImg">
+            <div class="lightbox-meta">
+                <div>
+                    <h6 class="fw-bold mb-0 text-white" id="lightboxModalTitle">Event Photograph</h6>
+                    <small class="text-white-50" id="lightboxModalCategory">Event Category</small>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-light px-3" id="lightboxModalDismissBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         6. ABOUT EVENTGRID SECTION (#about)
+         Headline, Purpose Narrative & 4 Core Pillars
+         ========================================================================= -->
+    <section class="landing-section-alt" id="about">
+        <div class="container">
+            <div class="text-center mb-5 reveal" style="max-width: 680px; margin: 0 auto;">
+                <div class="section-tag"><i class="bi bi-info-circle"></i> About Us</div>
+                <h2 class="section-title">One Platform. Every Event.<br><span style="color: var(--eg-accent);">Better Experiences.</span></h2>
+                <p class="section-subtitle">
+                    EventGrid is a modern event management platform built specifically for student discovery, volunteer coordination, and operational precision across all campus activities.
+                </p>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <!-- Pillar 1: Easy Event Discovery -->
+                <div class="col-md-6 col-lg-3 reveal reveal-delay-1">
+                    <div class="pillar-card">
+                        <div class="pillar-icon-box bg-primary-subtle text-primary">
+                            <i class="bi bi-compass"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Easy Event Discovery</h5>
+                        <p class="text-secondary small mb-0 lh-base">
+                            Browse hackathons, summits, and festivals with multi-category filters, date ranges, and live keyword search without needing to register first.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Pillar 2: Instant Student Registration -->
+                <div class="col-md-6 col-lg-3 reveal reveal-delay-2">
+                    <div class="pillar-card">
+                        <div class="pillar-icon-box bg-success-subtle text-success">
+                            <i class="bi bi-ticket-perforated"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Instant Registration</h5>
+                        <p class="text-secondary small mb-0 lh-base">
+                            One-click student registrations with automated capacity safeguards, registration deadlines, and instant registration confirmation badges.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Pillar 3: Real-Time Announcements -->
+                <div class="col-md-6 col-lg-3 reveal reveal-delay-3">
+                    <div class="pillar-card">
+                        <div class="pillar-icon-box bg-warning-subtle text-warning-emphasis">
+                            <i class="bi bi-megaphone"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Real-Time Updates</h5>
+                        <p class="text-secondary small mb-0 lh-base">
+                            Never miss an agenda shift or room change. Event managers broadcast updates directly to the event page for all participants.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Pillar 4: Verified Volunteer Opportunities -->
+                <div class="col-md-6 col-lg-3 reveal reveal-delay-4">
+                    <div class="pillar-card">
+                        <div class="pillar-icon-box bg-info-subtle text-info-emphasis">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Verified Volunteers</h5>
+                        <p class="text-secondary small mb-0 lh-base">
+                            Dedicated Volunteer IDs (e.g., VOL-10001), assigned operational shifts, and timestamped punch-in attendance records.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pre-Footer Call to Action Box -->
+            <div class="card p-4 p-md-5 border text-center bg-white shadow-sm mx-auto reveal-scale" style="max-width: 840px;">
+                <h3 class="h4 fw-bold text-dark mb-2">Ready to Experience EventGrid?</h3>
+                <p class="text-secondary mb-4 mx-auto" style="max-width: 580px;">
+                    Whether you are a student participant eager to learn, or an event organizer looking to coordinate volunteers, get started in seconds.
+                </p>
+                <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-speedometer2 me-1"></i> Open Workspace Dashboard &rarr;
+                    </a>
+                    {% else %}
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-person-plus me-1"></i> Register as Student
+                    </a>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg px-4">
+                        Sign In
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Serialized Events for Interactive Monthly Calendar -->
+<script id="calendarEventsData" type="application/json">
+{{ calendar_events_json|safe }}
+</script>
+
+<script>
+/* ==============================================================================
+   EventGrid Public Landing Page Interactive Scripts (Pure Vanilla JS)
+   1. Dynamic Category Filtering & Keyword Search for Upcoming Events
+   2. Pure Vanilla JS Interactive Monthly Calendar
+   3. Event Memories Gallery Lightbox Modal
+   ============================================================================== */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    // =========================================================================
+    // 1. UPCOMING EVENTS CATEGORY FILTERING & SEARCH
+    // =========================================================================
+    const catPills = document.querySelectorAll('.cat-pill');
+    const searchInput = document.getElementById('eventSearchInput');
+    const eventItems = document.querySelectorAll('.event-item-wrapper');
+    const noEventsMatchMessage = document.getElementById('noEventsMatchMessage');
+    const clearFilterBtn = document.getElementById('clearFilterBtn');
+
+    let currentFilter = 'ALL';
+    let currentSearch = '';
+
+    function applyEventFilters() {
+        let visibleCount = 0;
+
+        eventItems.forEach(item => {
+            const itemCat = item.getAttribute('data-category');
+            const itemTitle = item.getAttribute('data-title') || '';
+            const itemVenue = item.getAttribute('data-venue') || '';
+            const itemDesc = item.getAttribute('data-description') || '';
+
+            const matchesCategory = (currentFilter === 'ALL' || itemCat === currentFilter);
+            const matchesSearch = (!currentSearch || 
+                itemTitle.includes(currentSearch) || 
+                itemVenue.includes(currentSearch) || 
+                itemDesc.includes(currentSearch));
+
+            if (matchesCategory && matchesSearch) {
+                item.classList.remove('d-none');
+                visibleCount++;
+            } else {
+                item.classList.add('d-none');
+            }
+        });
+
+        if (noEventsMatchMessage) {
+            if (visibleCount === 0 && eventItems.length > 0) {
+                noEventsMatchMessage.classList.remove('d-none');
+            } else {
+                noEventsMatchMessage.classList.add('d-none');
+            }
+        }
+    }
+
+    catPills.forEach(pill => {
+        pill.addEventListener('click', function () {
+            catPills.forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.getAttribute('data-filter');
+            applyEventFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            currentSearch = this.value.trim().toLowerCase();
+            applyEventFilters();
+        });
+    }
+
+    if (clearFilterBtn) {
+        clearFilterBtn.addEventListener('click', function () {
+            catPills.forEach(p => p.classList.remove('active'));
+            const allPill = document.querySelector('.cat-pill[data-filter="ALL"]');
+            if (allPill) allPill.classList.add('active');
+            currentFilter = 'ALL';
+            if (searchInput) searchInput.value = '';
+            currentSearch = '';
+            applyEventFilters();
+        });
+    }
+
+
+    // =========================================================================
+    // 2. PURE VANILLA JS INTERACTIVE MONTHLY EVENT CALENDAR
+    // =========================================================================
+    let calendarEvents = [];
+    try {
+        const rawJson = document.getElementById('calendarEventsData').textContent;
+        calendarEvents = JSON.parse(rawJson);
+    } catch (e) {
+        console.error('Failed to parse calendar events JSON:', e);
+        calendarEvents = [];
+    }
+
+    // Month names
+    const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    // Determine default month/year:
+    // If events exist, default to the month of the first upcoming event, else current date
+    const today = new Date();
+    let currentCalYear = today.getFullYear();
+    let currentCalMonth = today.getMonth(); // 0-indexed
+
+    // If there is an event in the list, use its month so visitors immediately see highlighted dates
+    if (calendarEvents.length > 0) {
+        const firstEventDate = new Date(calendarEvents[0].start_date + 'T00:00:00');
+        if (!isNaN(firstEventDate.getTime())) {
+            currentCalYear = firstEventDate.getFullYear();
+            currentCalMonth = firstEventDate.getMonth();
+        }
+    }
+
+    let selectedDateStr = ''; // Format: 'YYYY-MM-DD'
+
+    const calMonthYearLabel = document.getElementById('calMonthYearLabel');
+    const calEventsCountBadge = document.getElementById('calEventsCountBadge');
+    const calendarDaysGrid = document.getElementById('calendarDaysGrid');
+    const calPrevBtn = document.getElementById('calPrevBtn');
+    const calNextBtn = document.getElementById('calNextBtn');
+    const calTodayBtn = document.getElementById('calTodayBtn');
+    const selectedDateTitle = document.getElementById('selectedDateTitle');
+    const selectedDateCountBadge = document.getElementById('selectedDateCountBadge');
+    const selectedDateEventsList = document.getElementById('selectedDateEventsList');
+
+    // Helper: format Date to YYYY-MM-DD
+    function formatDateIso(year, month, day) {
+        const y = year;
+        const m = String(month + 1).padStart(2, '0');
+        const d = String(day).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    // Helper: format Date to human friendly string "Thursday, Dec 3, 2026"
+    function formatHumanDate(dateObj) {
+        const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+        return dateObj.toLocaleDateString('en-US', options);
+    }
+
+    // Helper: find events that occur on a specific date (YYYY-MM-DD)
+    function getEventsForDate(dateStr) {
+        return calendarEvents.filter(ev => {
+            return (dateStr >= ev.start_date && dateStr <= ev.end_date);
+        });
+    }
+
+    // Render the selected date event panel
+    function renderSelectedDatePanel(dateStr) {
+        const parts = dateStr.split('-');
+        const dateObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        
+        selectedDateTitle.textContent = formatHumanDate(dateObj);
+        const dayEvents = getEventsForDate(dateStr);
+        selectedDateCountBadge.textContent = `${dayEvents.length} Event${dayEvents.length === 1 ? '' : 's'}`;
+
+        if (dayEvents.length === 0) {
+            selectedDateEventsList.innerHTML = `
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-calendar-check fs-1 text-muted d-block mb-2"></i>
+                    <h6 class="fw-semibold text-dark mb-1">No Events Scheduled</h6>
+                    <p class="small text-secondary mb-0">There are no events on this date. Click any date with a blue indicator to explore upcoming sessions.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = '';
+        dayEvents.forEach(ev => {
+            html += `
+                <div class="cal-item-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle small fw-semibold">
+                            ${ev.category}
+                        </span>
+                        <span class="badge bg-light text-secondary border small">
+                            ${ev.status}
+                        </span>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1" style="font-size: 0.95rem;">
+                        <a href="${ev.url}" class="text-dark text-decoration-none hover-accent">
+                            ${ev.title}
+                        </a>
+                    </h6>
+                    <div class="text-muted small mb-1">
+                        <i class="bi bi-clock me-1 text-primary"></i> ${ev.start_time} ${ev.end_time ? '&ndash; ' + ev.end_time : ''}
+                    </div>
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-geo-alt me-1 text-danger"></i> ${ev.venue}
+                    </div>
+                    <p class="text-secondary small mb-3 lh-sm">
+                        ${ev.description}
+                    </p>
+                    <a href="${ev.url}" class="btn btn-sm btn-primary w-100">
+                        View Details &amp; Register &rarr;
+                    </a>
+                </div>
+            `;
+        });
+        selectedDateEventsList.innerHTML = html;
+    }
+
+    // Render Calendar Month Grid
+    function renderCalendar() {
+        calMonthYearLabel.textContent = `${monthNames[currentCalMonth]} ${currentCalYear}`;
+
+        // First day of month (0 = Sun, 1 = Mon, ..., 6 = Sat)
+        const firstDayIndex = new Date(currentCalYear, currentCalMonth, 1).getDay();
+        // Number of days in current month
+        const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+        // Number of days in previous month
+        const daysInPrevMonth = new Date(currentCalYear, currentCalMonth, 0).getDate();
+
+        // Calculate total events in this month
+        let monthEventsCount = 0;
+        const currentMonthPrefix = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}`;
+        calendarEvents.forEach(ev => {
+            if (ev.start_date.startsWith(currentMonthPrefix) || ev.end_date.startsWith(currentMonthPrefix)) {
+                monthEventsCount++;
+            }
+        });
+        calEventsCountBadge.textContent = `${monthEventsCount} event${monthEventsCount === 1 ? '' : 's'} this month`;
+
+        calendarDaysGrid.innerHTML = '';
+
+        // 1. Previous month filler days
+        for (let i = firstDayIndex - 1; i >= 0; i--) {
+            const dayNum = daysInPrevMonth - i;
+            const prevMonthDate = new Date(currentCalYear, currentCalMonth - 1, dayNum);
+            const iso = formatDateIso(prevMonthDate.getFullYear(), prevMonthDate.getMonth(), dayNum);
+            const events = getEventsForDate(iso);
+
+            const cell = document.createElement('div');
+            cell.className = 'calendar-day-cell other-month';
+            cell.setAttribute('data-date', iso);
+            cell.innerHTML = `
+                <div class="day-number text-muted">${dayNum}</div>
+                ${events.length > 0 ? '<div class="event-dot-wrap"><span class="cal-event-dot opacity-50"></span></div>' : ''}
+            `;
+            cell.addEventListener('click', () => {
+                selectDate(iso);
+            });
+            calendarDaysGrid.appendChild(cell);
+        }
+
+        // 2. Current month days
+        const todayIso = formatDateIso(today.getFullYear(), today.getMonth(), today.getDate());
+        let firstEventDateInMonth = null;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const iso = formatDateIso(currentCalYear, currentCalMonth, day);
+            const events = getEventsForDate(iso);
+            if (events.length > 0 && !firstEventDateInMonth) {
+                firstEventDateInMonth = iso;
+            }
+
+            const cell = document.createElement('div');
+            let cellClasses = 'calendar-day-cell';
+            if (iso === todayIso) cellClasses += ' today';
+            if (iso === selectedDateStr) cellClasses += ' selected';
+
+            cell.className = cellClasses;
+            cell.setAttribute('data-date', iso);
+
+            let dotsHtml = '';
+            if (events.length > 0) {
+                dotsHtml = `
+                    <div class="event-dot-wrap">
+                        <span class="cal-event-dot"></span>
+                        <span class="cal-event-badge">${events.length > 1 ? events.length + ' events' : events[0].category}</span>
+                    </div>
+                `;
+            }
+
+            cell.innerHTML = `
+                <div class="day-number">${day}</div>
+                ${dotsHtml}
+            `;
+
+            cell.addEventListener('click', () => {
+                selectDate(iso);
+            });
+            calendarDaysGrid.appendChild(cell);
+        }
+
+        // 3. Next month filler days (fill up to 35 or 42 grid slots)
+        const totalRendered = firstDayIndex + daysInMonth;
+        const totalSlots = (totalRendered > 35) ? 42 : 35;
+        const nextDays = totalSlots - totalRendered;
+
+        for (let day = 1; day <= nextDays; day++) {
+            const nextMonthDate = new Date(currentCalYear, currentCalMonth + 1, day);
+            const iso = formatDateIso(nextMonthDate.getFullYear(), nextMonthDate.getMonth(), day);
+            const events = getEventsForDate(iso);
+
+            const cell = document.createElement('div');
+            cell.className = 'calendar-day-cell other-month';
+            cell.setAttribute('data-date', iso);
+            cell.innerHTML = `
+                <div class="day-number text-muted">${day}</div>
+                ${events.length > 0 ? '<div class="event-dot-wrap"><span class="cal-event-dot opacity-50"></span></div>' : ''}
+            `;
+            cell.addEventListener('click', () => {
+                selectDate(iso);
+            });
+            calendarDaysGrid.appendChild(cell);
+        }
+
+        // If no date was selected yet, select today or the first date with an event
+        if (!selectedDateStr) {
+            const defaultDate = firstEventDateInMonth || todayIso;
+            selectDate(defaultDate);
+        } else {
+            renderSelectedDatePanel(selectedDateStr);
+        }
+    }
+
+    function selectDate(iso) {
+        selectedDateStr = iso;
+        document.querySelectorAll('.calendar-day-cell').forEach(c => {
+            if (c.getAttribute('data-date') === iso) {
+                c.classList.add('selected');
+            } else {
+                c.classList.remove('selected');
+            }
+        });
+        renderSelectedDatePanel(iso);
+    }
+
+    // Calendar Control Handlers
+    if (calPrevBtn) {
+        calPrevBtn.addEventListener('click', function () {
+            currentCalMonth--;
+            if (currentCalMonth < 0) {
+                currentCalMonth = 11;
+                currentCalYear--;
+            }
+            renderCalendar();
+        });
+    }
+
+    if (calNextBtn) {
+        calNextBtn.addEventListener('click', function () {
+            currentCalMonth++;
+            if (currentCalMonth > 11) {
+                currentCalMonth = 0;
+                currentCalYear++;
+            }
+            renderCalendar();
+        });
+    }
+
+    if (calTodayBtn) {
+        calTodayBtn.addEventListener('click', function () {
+            currentCalYear = today.getFullYear();
+            currentCalMonth = today.getMonth();
+            const todayIso = formatDateIso(today.getFullYear(), today.getMonth(), today.getDate());
+            selectedDateStr = todayIso;
+            renderCalendar();
+        });
+    }
+
+    // Initial Calendar Render
+    renderCalendar();
+
+
+    // =========================================================================
+    // 3. EVENT MEMORIES GALLERY LIGHTBOX MODAL
+    // =========================================================================
+    const galleryCards = document.querySelectorAll('.gallery-card');
+    const lightboxModal = document.getElementById('galleryLightboxModal');
+    const lightboxImg = document.getElementById('lightboxModalImg');
+    const lightboxTitle = document.getElementById('lightboxModalTitle');
+    const lightboxCategory = document.getElementById('lightboxModalCategory');
+    const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+    const lightboxDismissBtn = document.getElementById('lightboxModalDismissBtn');
+
+    function openLightbox(imgSrc, title, cat) {
+        if (!lightboxModal) return;
+        lightboxImg.src = imgSrc;
+        lightboxTitle.textContent = title || 'Event Photograph';
+        lightboxCategory.textContent = cat || 'Event Memories';
+        lightboxModal.classList.add('active');
+        document.body.style.overflow = 'hidden'; // prevent background scroll
+    }
+
+    function closeLightbox() {
+        if (!lightboxModal) return;
+        lightboxModal.classList.remove('active');
+        lightboxImg.src = '';
+        document.body.style.overflow = '';
+    }
+
+    galleryCards.forEach(card => {
+        card.addEventListener('click', function () {
+            const imgSrc = this.getAttribute('data-img');
+            const title = this.getAttribute('data-title');
+            const cat = this.getAttribute('data-category');
+            openLightbox(imgSrc, title, cat);
+        });
+    });
+
+    if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
+    if (lightboxDismissBtn) lightboxDismissBtn.addEventListener('click', closeLightbox);
+
+    if (lightboxModal) {
+        lightboxModal.addEventListener('click', function (e) {
+            if (e.target === lightboxModal) {
+                closeLightbox();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightboxModal && lightboxModal.classList.contains('active')) {
+            closeLightbox();
+        }
+    });
+
+
+    // =========================================================================
+    // 4. SCROLL REVEAL INTERSECTION OBSERVER (Modern 60fps Native Animations)
+    // =========================================================================
+    const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            root: null,
+            rootMargin: '0px 0px -40px 0px',
+            threshold: 0.1
+        });
+
+        revealElements.forEach(el => {
+            // If already within viewport on page load, reveal immediately without lag
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+                el.classList.add('is-revealed');
+            } else {
+                revealObserver.observe(el);
+            }
+        });
+    } else {
+        // Fallback for older browsers
+        revealElements.forEach(el => el.classList.add('is-revealed'));
+    }
+
+});
+</script>
+{% endblock %}

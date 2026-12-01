@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}All Student Registrations &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Student Registrations</span>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">Student Registrations</h1>
+        <p class="text-muted mb-0">Roster of student participants registered across permitted events.</p>
+    </div>
+</div>
+
+<div class="card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Student</th>
+                    <th>Event</th>
+                    <th>Registered At</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registrations %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-dark">{{ reg.participant.get_full_name|default:reg.participant.username }}</div>
+                        <small class="text-muted">@{{ reg.participant.username }} &bull; {{ reg.participant.email }}</small>
+                    </td>
+                    <td>
+                        <a href="{% url 'events:event_detail' reg.event.id %}" class="fw-medium text-dark text-decoration-none">
+                            {{ reg.event.title }}
+                        </a>
+                        <div class="small text-muted">{{ reg.event.start_date|date:"M d, Y" }} &bull; {{ reg.event.venue }}</div>
+                    </td>
+                    <td class="small text-muted">{{ reg.registered_at|date:"M d, Y, h:i A" }}</td>
+                    <td class="small text-muted">{{ reg.notes|default:"&mdash;" }}</td>
+                    <td>
+                        <span class="badge {% if reg.status == 'REGISTERED' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-secondary-subtle text-secondary border{% endif %}">
+                            {{ reg.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No student registrations recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

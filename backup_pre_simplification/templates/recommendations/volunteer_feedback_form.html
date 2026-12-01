@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Evaluate Volunteer - {{ assignment.volunteer.username }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Volunteer Evaluation</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 border-top border-primary border-4">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold mb-1">Volunteer Performance Evaluation</h3>
+                <p class="text-muted mb-4">
+                    Candidate: <strong>{{ assignment.volunteer.get_full_name|default:assignment.volunteer.username }}</strong> &bull; Role: <strong>{{ assignment.assigned_role }}</strong>
+                </p>
+
+                <div class="p-3 bg-light rounded small mb-4">
+                    <div><strong>Event:</strong> {{ event.title }}</div>
+                    <div><strong>Duty Date:</strong> {{ assignment.start_date|date:"M d, Y" }}</div>
+                    <div class="text-muted mt-1">Evaluations provide authentic ground-truth labels for training the volunteer recommendation Decision Tree.</div>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.suitability.id_for_label }}" class="form-label fw-bold">Overall Suitability <span class="text-danger">*</span></label>
+                        {{ form.suitability }}
+                        {% if form.suitability.errors %}
+                            <div class="text-danger small mt-1">{{ form.suitability.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.feedback_notes.id_for_label }}" class="form-label fw-bold">Performance Notes (Optional)</label>
+                        {{ form.feedback_notes }}
+                        {% if form.feedback_notes.errors %}
+                            <div class="text-danger small mt-1">{{ form.feedback_notes.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">Save Performance Evaluation</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }} - Task - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_list' event_id=event.pk %}">Teams</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_detail' team_id=team.pk %}">{{ team.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:task_list' team_id=team.pk %}">Tasks</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ task.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- Left Column: Task Overview -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                            <h2 class="h3 fw-bold mb-0">{{ task.title }}</h2>
+                            <span class="badge 
+                                {% if task.priority == 'URGENT' %}bg-danger
+                                {% elif task.priority == 'HIGH' %}bg-warning text-dark
+                                {% elif task.priority == 'MEDIUM' %}bg-primary
+                                {% else %}bg-secondary{% endif %}">
+                                {{ task.get_priority_display }}
+                            </span>
+                            <span class="badge 
+                                {% if task.status == 'COMPLETED' %}bg-success
+                                {% elif task.status == 'IN_PROGRESS' %}bg-primary
+                                {% elif task.status == 'BLOCKED' %}bg-danger
+                                {% else %}bg-secondary{% endif %}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </div>
+                        <p class="text-muted mb-0">
+                            Team: <strong><a href="{% url 'operations:team_detail' team_id=team.pk %}" class="text-decoration-none">{{ team.name }}</a></strong>
+                            &bull; Event: <strong><a href="{% url 'events:event_detail' pk=event.pk %}" class="text-decoration-none">{{ event.title }}</a></strong>
+                        </p>
+                    </div>
+
+                    {% if can_manage %}
+                        <a href="{% url 'operations:task_edit' task_id=task.pk %}" class="btn btn-outline-secondary btn-sm">Edit Task</a>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="text-uppercase text-muted small fw-bold">Description & Instructions</h6>
+                    <div class="p-3 bg-light rounded text-dark">
+                        {{ task.description|linebreaks|default:"No detailed instructions provided." }}
+                    </div>
+                </div>
+
+                <div class="row g-3 border-top pt-3">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Delegated By</small>
+                        <span class="fw-bold">{{ task.assigned_by.get_full_name|default:task.assigned_by.username }}</span>
+                        <small class="text-muted">(@{{ task.assigned_by.username }})</small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Assigned To</small>
+                        {% if task.assigned_to %}
+                            <span class="fw-bold">{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</span>
+                            <small class="text-muted">(@{{ task.assigned_to.username }})</small>
+                        {% else %}
+                            <span class="text-muted fst-italic">Unassigned</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Due Date</small>
+                        <span class="fw-bold">{{ task.due_date|date:"F d, Y"|default:"No due date set" }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Completed At</small>
+                        {% if task.completed_at %}
+                            <span class="text-success fw-bold">{{ task.completed_at|date:"M d, Y, h:i A" }}</span>
+                        {% else %}
+                            <span class="text-muted">Not yet completed</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Quick Status Updater -->
+    <div class="col-lg-4">
+        {% if can_update %}
+            <div class="card shadow-sm border-0 mb-4 border-top border-primary border-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-2">Update Progress</h5>
+                    <p class="text-muted small mb-3">Keep your team lead and managers updated on task execution.</p>
+
+                    <form method="post" action="{% url 'operations:task_update_status' task_id=task.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ status_form.status.id_for_label }}" class="form-label fw-bold">Current Status</label>
+                            {{ status_form.status }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-2">Team Context</h6>
+                <p class="text-muted small mb-3">All work on this task belongs to the operational squad: <strong>{{ team.name }}</strong>.</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'operations:team_detail' team_id=team.pk %}" class="btn btn-outline-secondary btn-sm">Team Dashboard</a>
+                    <a href="{% url 'operations:task_list' team_id=team.pk %}" class="btn btn-outline-primary btn-sm">All Team Tasks</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

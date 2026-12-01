@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Events &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Explore Events</span>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">Explore Events Catalog</h1>
+        <p class="page-header-desc">
+            Discover upcoming conferences, workshops, technical competitions, and cultural festivals.
+        </p>
+    </div>
+    {% if can_manage_events %}
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{% url 'events:my_events' %}" class="btn btn-secondary">
+            <i class="bi bi-kanban"></i> Manage Events
+        </a>
+        <a href="{% url 'events:event_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Create Event
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Search & Filters Bar -->
+<div class="card mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search by title, description, or venue...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for code, label in categories %}
+                        <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date" value="{{ selected_date }}" class="form-control" title="Filter by start date">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                {% if search_query or selected_category or selected_date %}
+                    <a href="{% url 'events:event_list' %}" class="btn btn-secondary" title="Clear Filters">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Events Grid -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for event in events %}
+    <div class="col">
+        <div class="card h-100">
+            {% if event.image %}
+            <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}" style="height: 180px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body d-flex flex-column p-4">
+                <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                    <span class="badge {% if event.category == 'TECHNICAL' %}badge-soft-primary{% elif event.category == 'CULTURAL' %}badge-soft-success{% elif event.category == 'SPORTS' %}badge-soft-warning{% else %}badge-soft-info{% endif %}">
+                        {{ event.get_category_display }}
+                    </span>
+                    {% if event.is_registration_open %}
+                        <span class="badge badge-soft-success">Registration Open</span>
+                    {% elif event.registration_required %}
+                        <span class="badge badge-soft-danger">Registration Closed</span>
+                    {% else %}
+                        <span class="badge bg-light text-dark border">Open Event</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="h5 fw-bold text-dark mb-1">
+                    <a href="{% url 'events:event_detail' pk=event.pk %}" class="text-dark text-decoration-none">
+                        {{ event.title }}
+                    </a>
+                </h2>
+
+                <div class="text-muted small mb-2">
+                    <strong>EventGrid</strong>
+                    {% if event.created_by %}
+                        &bull; Coord: {{ event.created_by.get_full_name|default:event.created_by.username }}
+                    {% endif %}
+                </div>
+
+                <p class="text-secondary small flex-grow-1 mb-3">
+                    {{ event.description|truncatewords:20|default:"No event description provided." }}
+                </p>
+
+                <div class="pt-3 border-top mt-auto small text-secondary">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span><i class="bi bi-calendar3 me-1 text-primary"></i> {{ event.start_date|date:"M d, Y" }}</span>
+                        <span><i class="bi bi-clock me-1 text-muted"></i> {{ event.start_time|time:"h:i A" }}</span>
+                    </div>
+                    <div>
+                        <i class="bi bi-geo-alt me-1 text-danger"></i> {{ event.venue|default:"Venue to be announced" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light border-top d-flex justify-content-between align-items-center py-2 px-4">
+                <span class="small text-muted">
+                    <i class="bi bi-people me-1"></i> {{ event.active_registrations_count }} registered
+                </span>
+                <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-secondary btn-sm">
+                    View Details &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card p-5 text-center">
+            <i class="bi bi-calendar-x text-muted fs-1 mb-3"></i>
+            <h5 class="fw-semibold text-dark">No events match your criteria</h5>
+            <p class="text-secondary small mb-3">Try adjusting or clearing your search filters to discover more events.</p>
+            <div>
+                <a href="{% url 'events:event_list' %}" class="btn btn-secondary btn-sm">Reset All Filters</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

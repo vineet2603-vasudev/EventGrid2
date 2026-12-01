@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Manpower - {{ event.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'notifications:manpower_list' %}">Manpower</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New Request</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold mb-1">Create Manpower Broadcast</h3>
+                <p class="text-muted mb-4">Event: <strong>{{ event.title }}</strong> &bull; Alerts will be dispatched to free backup volunteers.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.required_role.id_for_label }}" class="form-label fw-bold">Required Duty / Role <span class="text-danger">*</span></label>
+                            {{ form.required_role }}
+                            {% if form.required_role.errors %}
+                                <div class="text-danger small mt-1">{{ form.required_role.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.team.id_for_label }}" class="form-label fw-bold">Squad (Optional)</label>
+                            {{ form.team }}
+                            {% if form.team.errors %}
+                                <div class="text-danger small mt-1">{{ form.team.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.location_zone.id_for_label }}" class="form-label fw-bold">Station / Location Zone <span class="text-danger">*</span></label>
+                            {{ form.location_zone }}
+                            {% if form.location_zone.errors %}
+                                <div class="text-danger small mt-1">{{ form.location_zone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.quantity.id_for_label }}" class="form-label fw-bold">Volunteers Needed <span class="text-danger">*</span></label>
+                            {{ form.quantity }}
+                            {% if form.quantity.errors %}
+                                <div class="text-danger small mt-1">{{ form.quantity.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label fw-bold">Priority <span class="text-danger">*</span></label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                                <div class="text-danger small mt-1">{{ form.priority.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="{{ form.reporting_date.id_for_label }}" class="form-label fw-bold">Reporting Date <span class="text-danger">*</span></label>
+                            {{ form.reporting_date }}
+                            {% if form.reporting_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.reporting_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.reporting_time.id_for_label }}" class="form-label fw-bold">Reporting Time <span class="text-danger">*</span></label>
+                            {{ form.reporting_time }}
+                            {% if form.reporting_time.errors %}
+                                <div class="text-danger small mt-1">{{ form.reporting_time.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.end_time.id_for_label }}" class="form-label fw-bold">Estimated End Time</label>
+                            {{ form.end_time }}
+                            {% if form.end_time.errors %}
+                                <div class="text-danger small mt-1">{{ form.end_time.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">Instructions & Details</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Broadcast Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

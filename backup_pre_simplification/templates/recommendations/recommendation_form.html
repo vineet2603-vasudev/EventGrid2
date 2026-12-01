@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Volunteers - {{ event.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'recommendations:recommendation_dashboard' %}">Recommendations</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Query Candidates</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 border-top border-primary border-4">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold mb-1">Generate Volunteer Recommendations</h3>
+                <p class="text-muted mb-4">Event: <strong>{{ event.title }}</strong> &bull; Schedule: {{ event.start_date|date:"M d, Y" }}</p>
+
+                <form method="get" action="{% url 'recommendations:recommendation_results' event_id=event.pk %}">
+                    <div class="mb-3">
+                        <label for="{{ form.required_role.id_for_label }}" class="form-label fw-bold">Required Operational Role <span class="text-danger">*</span></label>
+                        {{ form.required_role }}
+                        <div class="form-text">e.g. Technical Volunteer, Stage Crew, Hospitality, Crowd Coordinator</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.quantity.id_for_label }}" class="form-label fw-bold">Number of Volunteers Needed <span class="text-danger">*</span></label>
+                        {{ form.quantity }}
+                        <div class="form-text">The system will rank eligible candidates and present top recommendations.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">Find &amp; Rank Candidates</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

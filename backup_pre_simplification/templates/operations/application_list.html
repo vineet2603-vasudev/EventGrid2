@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Applications: {{ event.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Volunteer Applications</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Volunteer Applications</h2>
+        <p class="text-muted mb-0">Review candidates and operational roles for <strong>{{ event.title }}</strong>.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'operations:backup_volunteers' event_id=event.pk %}" class="btn btn-outline-secondary btn-sm">
+            Backup Pool
+        </a>
+        <a href="{% url 'operations:assign_volunteer' event_id=event.pk %}" class="btn btn-primary btn-sm">
+            + Assign Volunteer
+        </a>
+    </div>
+</div>
+
+<!-- Status Filter Pills -->
+<div class="mb-3">
+    <ul class="nav nav-pills">
+        <li class="nav-item">
+            <a class="nav-link {% if not status_filter %}active{% endif %} py-1 px-3" href="{% url 'operations:event_applications_list' event_id=event.pk %}">All</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'PENDING' %}active{% endif %} py-1 px-3" href="{% url 'operations:event_applications_list' event_id=event.pk %}?status=PENDING">Pending</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'APPROVED' %}active{% endif %} py-1 px-3" href="{% url 'operations:event_applications_list' event_id=event.pk %}?status=APPROVED">Approved</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'REJECTED' %}active{% endif %} py-1 px-3" href="{% url 'operations:event_applications_list' event_id=event.pk %}?status=REJECTED">Rejected</a>
+        </li>
+    </ul>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Volunteer</th>
+                        <th>Preferred Role</th>
+                        <th>Skills</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td class="ps-3">
+                                <strong>{{ app.volunteer.username }}</strong>
+                                <small class="text-muted d-block">
+                                    {% if app.volunteer.profile.full_name %}{{ app.volunteer.profile.full_name }} &bull; {% endif %}{{ app.volunteer.email }}
+                                </small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ app.preferred_role }}</span></td>
+                            <td class="small text-secondary">{{ app.skills|truncatechars:40 }}</td>
+                            <td class="small text-muted">{{ app.applied_at|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if app.status == 'APPROVED' %}bg-success
+                                    {% elif app.status == 'PENDING' %}bg-warning text-dark
+                                    {% elif app.status == 'REJECTED' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ app.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'operations:application_detail' event_id=event.pk app_id=app.pk %}" class="btn btn-outline-secondary">
+                                        Inspect
+                                    </a>
+                                    {% if app.status == 'PENDING' %}
+                                        <form method="post" action="{% url 'operations:review_application' event_id=event.pk app_id=app.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="approve">
+                                            <button type="submit" class="btn btn-outline-success btn-sm">Approve</button>
+                                        </form>
+                                        <form method="post" action="{% url 'operations:review_application' event_id=event.pk app_id=app.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="reject">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                        </form>
+                                    {% elif app.status == 'APPROVED' %}
+                                        <a href="{% url 'operations:assign_volunteer' event_id=event.pk %}?volunteer_id={{ app.volunteer.pk }}" class="btn btn-primary btn-sm">
+                                            Assign
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No applications found for this filter.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

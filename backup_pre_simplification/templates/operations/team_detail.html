@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ team.name }} - Operations - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_list' event_id=event.pk %}">Teams</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ team.name }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <h2 class="h3 fw-bold mb-0">{{ team.name }}</h2>
+                    {% if team.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                    {% if is_member %}
+                        <span class="badge bg-primary">You are a member</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted mb-0">
+                    Event: <strong><a href="{% url 'events:event_detail' pk=event.pk %}" class="text-decoration-none">{{ event.title }}</a></strong>
+                    &bull; Organization: <strong>{{ event.organization.name }}</strong>
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                {% if can_manage_structure %}
+                    <a href="{% url 'operations:team_edit' team_id=team.pk %}" class="btn btn-outline-secondary btn-sm">Edit Team</a>
+                    <a href="{% url 'operations:team_add_member' team_id=team.pk %}" class="btn btn-outline-primary btn-sm">+ Add Member</a>
+                    <form method="post" action="{% url 'operations:team_toggle_status' team_id=team.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        {% if team.is_active %}
+                            <button type="submit" class="btn btn-outline-warning btn-sm" data-confirm="Deactivate this team?">Deactivate</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-outline-success btn-sm">Activate</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+                {% if can_manage_tasks %}
+                    <a href="{% url 'operations:task_create' team_id=team.pk %}" class="btn btn-success btn-sm">+ New Task</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if team.description %}
+            <p class="text-secondary mb-3">{{ team.description }}</p>
+        {% endif %}
+
+        <div class="row g-3 pt-2 border-top">
+            <div class="col-md-4">
+                <small class="text-muted d-block">Team Lead</small>
+                {% if team.team_lead %}
+                    <span class="fw-bold">{{ team.team_lead.get_full_name|default:team.team_lead.username }}</span>
+                    <span class="badge bg-info text-dark ms-1">Lead</span>
+                {% else %}
+                    <span class="text-muted fst-italic">None Designated</span>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Active Members</small>
+                <span class="fw-bold">{{ active_members.count }}</span> volunteers
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Task Progress</small>
+                <span class="fw-bold">{{ completed_tasks.count }}/{{ tasks.count }}</span> completed
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Tasks Section -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Team Tasks ({{ tasks.count }})</h5>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'operations:task_list' team_id=team.pk %}" class="btn btn-outline-secondary btn-sm">All Tasks</a>
+                    {% if can_manage_tasks %}
+                        <a href="{% url 'operations:task_create' team_id=team.pk %}" class="btn btn-primary btn-sm">+ Delegate Task</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if tasks %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Task Title</th>
+                                    <th>Assignee</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for task in tasks %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'operations:task_detail' task_id=task.pk %}" class="fw-semibold text-decoration-none text-dark">
+                                                {{ task.title }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            {% if task.assigned_to %}
+                                                <span class="badge bg-light text-dark border">{{ task.assigned_to.username }}</span>
+                                            {% else %}
+                                                <span class="text-muted fst-italic small">Unassigned</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if task.priority == 'URGENT' %}bg-danger
+                                                {% elif task.priority == 'HIGH' %}bg-warning text-dark
+                                                {% elif task.priority == 'MEDIUM' %}bg-primary
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ task.get_priority_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if task.status == 'COMPLETED' %}bg-success
+                                                {% elif task.status == 'IN_PROGRESS' %}bg-primary
+                                                {% elif task.status == 'BLOCKED' %}bg-danger
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ task.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="small text-muted">
+                                            {{ task.due_date|date:"M d, Y"|default:"-" }}
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{% url 'operations:task_detail' task_id=task.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-4 text-center text-muted">
+                        No tasks assigned to this team yet.
+                        {% if can_manage_tasks %}
+                            <div class="mt-2">
+                                <a href="{% url 'operations:task_create' team_id=team.pk %}" class="btn btn-outline-primary btn-sm">Create the First Task</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Members Squad -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Team Members</h5>
+                <a href="{% url 'operations:team_members' team_id=team.pk %}" class="btn btn-outline-secondary btn-sm">Manage</a>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for m in active_members %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                            <div>
+                                <span class="fw-semibold">{{ m.volunteer.get_full_name|default:m.volunteer.username }}</span>
+                                <br>
+                                <small class="text-muted">@{{ m.volunteer.username }}</small>
+                            </div>
+                            <div>
+                                {% if m.role == 'TEAM_LEAD' %}
+                                    <span class="badge bg-info text-dark">Lead</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark border">Member</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted text-center py-3">No active members in this team.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% if can_manage_structure %}
+                <div class="card-footer bg-white border-top-0 p-3">
+                    <a href="{% url 'operations:team_add_member' team_id=team.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                        + Add Volunteer Member
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

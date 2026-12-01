@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendations - {{ required_role }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'recommendations:recommendation_dashboard' %}">Recommendations</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Results</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Recommended Candidates: {{ required_role }}</h2>
+        <p class="text-muted mb-0">Event: <strong>{{ event.title }}</strong> &bull; Needed: <strong>{{ quantity }}</strong> volunteers</p>
+    </div>
+    <div>
+        <span class="badge {% if is_ml_active %}bg-success{% else %}bg-secondary{% endif %} fs-6">
+            {% if is_ml_active %}ML Decision Tree Model Active{% else %}Rule-based Fallback Active{% endif %}
+        </span>
+    </div>
+</div>
+
+<div class="alert alert-info border shadow-sm small mb-4">
+    <strong>Decision Governance:</strong> Recommendation rankings are decision-support insights only. Availability and schedule conflict checks are strictly enforced as hard business rules. Final assignments require explicit manager approval.
+</div>
+
+<form method="post" action="{% url 'recommendations:approve_recommended_volunteers' event_id=event.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="required_role" value="{{ required_role }}">
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Ranked Candidate Pool ({{ candidates|length }})</h5>
+            <span class="small text-muted">Select candidates to approve and assign</span>
+        </div>
+        <div class="card-body p-0">
+            {% if candidates %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 40px;" class="text-center">Select</th>
+                                <th>Candidate</th>
+                                <th>Skills & Experience</th>
+                                <th>Preferred Role</th>
+                                <th>Recommendation Score</th>
+                                <th>Evaluation Explanation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in candidates %}
+                                <tr>
+                                    <td class="text-center">
+                                        <input type="checkbox" name="selected_volunteers" value="{{ c.volunteer.pk }}" class="form-check-input" {% if forloop.counter <= quantity %}checked{% endif %}>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">{{ c.volunteer.get_full_name|default:c.volunteer.username }}</div>
+                                        <small class="text-muted">@{{ c.volunteer.username }} &bull; {{ c.volunteer.email }}</small>
+                                    </td>
+                                    <td style="max-width: 250px;">
+                                        <div class="small text-truncate" title="{{ c.skills }}"><strong>Skills:</strong> {{ c.skills }}</div>
+                                        <div class="small text-muted text-truncate" title="{{ c.experience }}"><strong>Exp:</strong> {{ c.experience }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ c.preferred_role }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold {% if c.score >= 70 %}text-success{% elif c.score >= 50 %}text-primary{% else %}text-secondary{% endif %}">
+                                                {{ c.score }}%
+                                            </span>
+                                            <small class="badge bg-light text-secondary border">{{ c.method }}</small>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted" style="max-width: 280px;">
+                                        {{ c.explanation }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-5 text-center text-muted">
+                    <h5>No available candidates found.</h5>
+                    <p class="small">All approved volunteers either have conflicting assignments or are already assigned to this role.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% if candidates %}
+            <div class="card-footer bg-white p-3 d-flex justify-content-between align-items-center">
+                <a href="{% url 'recommendations:recommendation_query' event_id=event.pk %}" class="btn btn-outline-secondary">
+                    &larr; Refine Query
+                </a>
+                <button type="submit" class="btn btn-success px-4 fw-bold">
+                    Approve &amp; Assign Selected Candidates
+                </button>
+            </div>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

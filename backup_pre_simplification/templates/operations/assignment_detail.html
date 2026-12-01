@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Assignment: {{ assignment.assigned_role }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'operations:volunteer_dashboard' %}">Volunteers</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:my_assignments' %}">Assignments</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ assignment.assigned_role }}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+                <h5 class="card-title fw-bold mb-0">Volunteer Assignment Details</h5>
+                <span class="badge 
+                    {% if assignment.status == 'CONFIRMED' %}bg-success
+                    {% elif assignment.status == 'ASSIGNED' %}bg-warning text-dark
+                    {% elif assignment.status == 'COMPLETED' %}bg-dark
+                    {% elif assignment.status == 'DECLINED' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ assignment.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered mb-0">
+                        <tbody>
+                            <tr>
+                                <th class="bg-light" style="width: 30%;">Event</th>
+                                <td>
+                                    <a href="{% url 'events:event_detail' pk=assignment.event.pk %}" class="fw-bold text-decoration-none">
+                                        {{ assignment.event.title }}
+                                    </a>
+                                    <small class="text-muted d-block">{{ assignment.event.organization.name }}</small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Assigned Role</th>
+                                <td class="fw-bold text-primary">{{ assignment.assigned_role }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Volunteer</th>
+                                <td>
+                                    <strong>{{ assignment.volunteer.username }}</strong>
+                                    {% if assignment.volunteer.profile.full_name %}
+                                        ({{ assignment.volunteer.profile.full_name }})
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Shift Dates</th>
+                                <td>{{ assignment.start_date|date:"F d, Y" }} &mdash; {{ assignment.end_date|date:"F d, Y" }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Shift Timings</th>
+                                <td>{{ assignment.start_time|time:"h:i A" }} to {{ assignment.end_time|time:"h:i A" }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Assigned By</th>
+                                <td>{{ assignment.assigned_by.username }} on {{ assignment.assigned_at|date:"M d, Y" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Volunteer Actions -->
+                {% if assignment.volunteer == user and assignment.status == 'ASSIGNED' %}
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <form method="post" action="{% url 'operations:respond_assignment' assignment_id=assignment.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="decline">
+                            <button type="submit" class="btn btn-outline-danger">Decline Assignment</button>
+                        </form>
+                        <form method="post" action="{% url 'operations:respond_assignment' assignment_id=assignment.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="confirm">
+                            <button type="submit" class="btn btn-success fw-semibold">Confirm Assignment</button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                <!-- Manager Actions -->
+                {% if is_manager and assignment.status in 'ASSIGNED,CONFIRMED' %}
+                    <div class="d-flex justify-content-end border-top pt-3">
+                        <a href="{% url 'operations:cancel_assignment' assignment_id=assignment.pk %}" class="btn btn-outline-danger btn-sm" data-confirm="Cancel this volunteer assignment?">
+                            Cancel Assignment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

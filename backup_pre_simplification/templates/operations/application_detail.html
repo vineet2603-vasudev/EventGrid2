@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Application Details: {{ application.volunteer.username }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:event_applications_list' event_id=event.pk %}">Applications</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ application.volunteer.username }}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+                <h5 class="card-title fw-bold mb-0">Volunteer Application</h5>
+                <span class="badge 
+                    {% if application.status == 'APPROVED' %}bg-success
+                    {% elif application.status == 'PENDING' %}bg-warning text-dark
+                    {% elif application.status == 'REJECTED' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ application.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body p-4">
+                <!-- Applicant Profile Header -->
+                <div class="d-flex align-items-center mb-4 p-3 bg-light rounded">
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ application.volunteer.username }}</h5>
+                        {% if application.volunteer.profile.full_name %}
+                            <div class="text-secondary small">{{ application.volunteer.profile.full_name }}</div>
+                        {% endif %}
+                        <small class="text-muted">{{ application.volunteer.email }} &bull; Applied: {{ application.applied_at|date:"M d, Y, h:i A" }}</small>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered mb-0">
+                        <tbody>
+                            <tr>
+                                <th class="bg-light" style="width: 30%;">Target Event</th>
+                                <td>{{ event.title }} ({{ event.organization.name }})</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Preferred Role</th>
+                                <td class="fw-semibold text-primary">{{ application.preferred_role }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Skills</th>
+                                <td>{{ application.skills }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Past Experience</th>
+                                <td>{{ application.experience|default:"None specified." }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Availability Notes</th>
+                                <td>{{ application.availability_notes|default:"None specified." }}</td>
+                            </tr>
+                            {% if application.reviewed_by %}
+                                <tr>
+                                    <th class="bg-light">Reviewed By</th>
+                                    <td>{{ application.reviewed_by.username }} on {{ application.reviewed_at|date:"M d, Y, h:i A" }}</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Review Actions for Managers -->
+                {% if is_manager and application.status == 'PENDING' %}
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <form method="post" action="{% url 'operations:review_application' event_id=event.pk app_id=application.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-outline-danger">Reject Application</button>
+                        </form>
+                        <form method="post" action="{% url 'operations:review_application' event_id=event.pk app_id=application.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-success fw-semibold">Approve Application</button>
+                        </form>
+                    </div>
+                {% elif is_manager and application.status == 'APPROVED' %}
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="{% url 'operations:assign_volunteer' event_id=event.pk %}?volunteer_id={{ application.volunteer.pk }}" class="btn btn-primary fw-semibold">
+                            Assign to Shift &rarr;
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

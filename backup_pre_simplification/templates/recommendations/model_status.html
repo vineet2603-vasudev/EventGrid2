@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}ML Model Status - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'recommendations:recommendation_dashboard' %}">Recommendations</a></li>
+        <li class="breadcrumb-item active" aria-current="page">ML Diagnostics</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Decision Tree Model Diagnostics</h2>
+        <p class="text-muted mb-0">Model lifecycle audit, training dataset sample counts, and evaluation metrics.</p>
+    </div>
+    {% if can_train %}
+        <form method="post" action="{% url 'recommendations:train_model' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm">
+                Train / Retrain Model
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+<!-- Diagnostics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start {% if metadata.is_trained %}border-success{% else %}border-warning{% endif %} border-4">
+            <div class="card-body py-3">
+                <small class="text-muted d-block">Active Engine Mode</small>
+                <span class="h5 fw-bold {% if metadata.is_trained %}text-success{% else %}text-warning{% endif %}">
+                    {% if metadata.is_trained %}Decision Tree ML{% else %}Rule-based Fallback{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start border-primary border-4">
+            <div class="card-body py-3">
+                <small class="text-muted d-block">Total Feedback Samples</small>
+                <span class="h4 fw-bold text-dark">{{ metadata.sample_count }}</span>
+                <small class="text-muted d-block">({{ metadata.suitable_count }} Suitable / {{ metadata.not_suitable_count }} Not)</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start border-info border-4">
+            <div class="card-body py-3">
+                <small class="text-muted d-block">Validation Accuracy</small>
+                <span class="h4 fw-bold text-info">
+                    {% if metadata.accuracy is not None %}{{ metadata.accuracy|floatformat:2 }} ({{ metadata.accuracy|floatformat:1 }}%){% else %}N/A{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start border-secondary border-4">
+            <div class="card-body py-3">
+                <small class="text-muted d-block">Last Trained</small>
+                <span class="h6 fw-bold text-secondary">
+                    {% if metadata.trained_at %}{{ metadata.trained_at|date:"M d, H:i" }}{% else %}Never Trained{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-2">Engine Status &amp; Policy:</h5>
+        <div class="p-3 bg-light rounded text-dark mb-3">
+            {{ metadata.status_message }}
+        </div>
+        <p class="small text-muted mb-0">
+            <strong>Training Safeguards:</strong> A minimum of 6 labeled manager evaluations containing both positive ('Suitable') and negative ('Not Suitable') examples is required before training a Decision Tree. If this condition is not met, the system automatically uses the transparent rule-based scoring fallback to prevent misleading ML predictions.
+        </p>
+    </div>
+</div>
+
+<!-- Feedback Evaluations Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0">Manager Ground-Truth Evaluations ({{ feedback_records.count }})</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if feedback_records %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Event & Role</th>
+                            <th>Manager Assessment</th>
+                            <th>Evaluator</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fb in feedback_records %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ fb.volunteer_assignment.volunteer.username }}</div>
+                                </td>
+                                <td>
+                                    <div>{{ fb.volunteer_assignment.event.title }}</div>
+                                    <small class="text-muted">{{ fb.volunteer_assignment.assigned_role }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge {% if fb.suitability == 'SUITABLE' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ fb.get_suitability_display }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">@{{ fb.reviewed_by.username }}</td>
+                                <td class="small text-muted">{{ fb.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                No volunteer feedback evaluations submitted yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

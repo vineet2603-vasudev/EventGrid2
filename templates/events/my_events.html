@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Managed Events &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Managed Events</span>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">{% if is_admin %}All Platform Events{% else %}My Managed Events{% endif %}</h1>
+        <p class="text-muted mb-0">Create, edit, publish, monitor and coordinate events.</p>
+    </div>
+    <div>
+        <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Create New Event
+        </a>
+    </div>
+</div>
+
+<div class="card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Event Title</th>
+                    <th>Category</th>
+                    <th>Schedule</th>
+                    <th>Venue</th>
+                    <th>Registrations</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>
+                        <a href="{% url 'events:event_detail' event.id %}" class="fw-semibold text-dark text-decoration-none">
+                            {{ event.title }}
+                        </a>
+                        {% if is_admin %}
+                        <div class="small text-muted">Created by: {{ event.created_by.get_full_name|default:event.created_by.username }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">
+                            {{ event.get_category_display }}
+                        </span>
+                    </td>
+                    <td class="small">
+                        <div>{{ event.start_date|date:"M d, Y" }}</div>
+                        <div class="text-muted">{{ event.start_time|time:"g:i A" }}</div>
+                    </td>
+                    <td class="small text-muted">{{ event.venue }}</td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            {{ event.active_registrations_count }} / {{ event.max_participants|default:"&infin;" }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if event.status == 'PUBLISHED' %}bg-success-subtle text-success border border-success-subtle{% elif event.status == 'DRAFT' %}bg-secondary-subtle text-secondary border{% elif event.status == 'COMPLETED' %}bg-primary-subtle text-primary border{% else %}bg-danger-subtle text-danger border{% endif %}">
+                            {{ event.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-flex justify-content-end gap-1">
+                            <a href="{% url 'events:event_detail' event.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="View Details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'events:event_edit' event.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'operations:event_assign_volunteer' event.id %}" class="btn btn-sm btn-outline-info py-1 px-2" title="Assign Volunteer">
+                                <i class="bi bi-person-plus"></i>
+                            </a>
+                            <a href="{% url 'events:event_delete' event.id %}" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No events found. Click "Create New Event" to get started!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

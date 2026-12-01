@@ -1,0 +1,362 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EventGrid &mdash; SaaS Event &amp; Volunteer Platform{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- EventGrid Centralized Theme (Linear / Notion SaaS) -->
+    <link href="{% static 'css/theme.css' %}" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div
+        class="{% if user.is_authenticated %}app-shell{% else %}public-layout d-flex flex-column min-vh-100{% endif %}">
+        {% if user.is_authenticated %}
+        <!-- Mobile Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Left Sidebar Navigation -->
+        <aside class="app-sidebar" id="appSidebar">
+            <!-- Brand Header -->
+            <div class="sidebar-header">
+                <a href="{% url 'dashboard' %}" class="sidebar-brand">
+                    <span class="sidebar-brand-icon">
+                        <i class="bi bi-grid-fill"></i>
+                    </span>
+                    <span>EventGrid</span>
+                </a>
+            </div>
+
+            <!-- Scrollable Navigation Groups -->
+            <div class="sidebar-content">
+                <!-- Core Navigation -->
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-title">Core</div>
+                    <a href="{% url 'dashboard' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <i class="bi bi-columns-gap"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="{% url 'events:event_list' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.app_name == 'events' and request.resolver_match.url_name == 'event_list' %}active{% endif %}">
+                        <i class="bi bi-calendar3"></i>
+                        <span>Events</span>
+                    </a>
+                    <a href="{% url 'organizations:organization_list' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.app_name == 'organizations' %}active{% endif %}">
+                        <i class="bi bi-buildings"></i>
+                        <span>Organizations</span>
+                    </a>
+                    <a href="{% url 'events:my_registrations' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'my_registrations' %}active{% endif %}">
+                        <i class="bi bi-ticket-perforated"></i>
+                        <span>My Registrations</span>
+                    </a>
+                </div>
+
+                <!-- Operations & Volunteers -->
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-title">Operations</div>
+                    <a href="{% url 'operations:volunteer_dashboard' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'volunteer_dashboard' %}active{% endif %}">
+                        <i class="bi bi-people"></i>
+                        <span>Volunteer Ops</span>
+                    </a>
+                    <a href="{% url 'operations:my_tasks' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'my_tasks' %}active{% endif %}">
+                        <i class="bi bi-check2-square"></i>
+                        <span>My Tasks</span>
+                    </a>
+                    <a href="{% url 'operations:attendance_dashboard' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'attendance_dashboard' or request.resolver_match.url_name == 'my_attendance' %}active{% endif %}">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Attendance</span>
+                    </a>
+                    <a href="{% url 'operations:availability_list' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'availability_list' %}active{% endif %}">
+                        <i class="bi bi-calendar2-range"></i>
+                        <span>Availability</span>
+                    </a>
+                    <a href="{% url 'operations:my_applications' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'my_applications' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Applications</span>
+                    </a>
+                </div>
+
+                <!-- Contingency & Safety -->
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-title">Contingency</div>
+                    <a href="{% url 'notifications:incident_list' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'incident_list' or request.resolver_match.url_name == 'incident_detail' %}active{% endif %}">
+                        <i class="bi bi-shield-exclamation"></i>
+                        <span>Incidents Log</span>
+                    </a>
+                    <a href="{% url 'notifications:manpower_list' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.url_name == 'manpower_list' or request.resolver_match.url_name == 'manpower_detail' %}active{% endif %}">
+                        <i class="bi bi-broadcast"></i>
+                        <span>Emergency Staffing</span>
+                    </a>
+                </div>
+
+                <!-- Intelligence & Reports -->
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-title">Intelligence</div>
+                    <a href="{% url 'recommendations:recommendation_dashboard' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.app_name == 'recommendations' %}active{% endif %}">
+                        <i class="bi bi-cpu"></i>
+                        <span>ML Matchmaker</span>
+                    </a>
+                    <a href="{% url 'reports:reports_dashboard' %}"
+                        class="sidebar-nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+                        <i class="bi bi-bar-chart"></i>
+                        <span>Reports &amp; Analytics</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer User Card -->
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="d-flex align-items-center gap-2 text-truncate">
+                        <div class="sidebar-user-avatar">
+                            {{ user.username|make_list|first|upper }}
+                        </div>
+                        <div class="text-truncate">
+                            <div class="sidebar-user-name text-truncate">{{ user.get_full_name|default:user.username }}
+                            </div>
+                            <div class="sidebar-user-meta text-truncate">@{{ user.username }}</div>
+                        </div>
+                    </div>
+                    <a href="{% url 'accounts:logout' %}" class="topbar-btn text-muted" title="Log Out"
+                        data-bs-toggle="tooltip" data-bs-placement="top">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+        {% else %}
+        <!-- Public Navbar for Unauthenticated Users -->
+        <header class="public-navbar sticky-top">
+            <div class="container d-flex justify-content-between align-items-center">
+                <a href="{% url 'root' %}" class="public-brand">
+                    <span class="sidebar-brand-icon">
+                        <i class="bi bi-grid-fill"></i>
+                    </span>
+                    <span>EventGrid</span>
+                </a>
+
+                <nav class="d-none d-md-flex align-items-center gap-4">
+                    <a href="{% url 'events:event_list' %}" class="public-nav-link">Explore Events</a>
+                    <a href="{% url 'organizations:organization_list' %}" class="public-nav-link">Organizations</a>
+                </nav>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#demoAccountsModal">
+                        <i class="bi bi-person-badge me-1"></i> Demo Accounts
+                    </button>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Sign In</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Get Started</a>
+                </div>
+            </div>
+        </header>
+        {% endif %}
+
+        <!-- Main Workspace Container -->
+        <div class="{% if user.is_authenticated %}app-main{% else %}flex-grow-1 d-flex flex-column{% endif %}">
+            {% if user.is_authenticated %}
+            <!-- Topbar (Authenticated only) -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button class="topbar-toggle" id="sidebarToggle" aria-label="Toggle Navigation">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="topbar-breadcrumbs">
+                        {% block breadcrumbs %}
+                        <a href="{% url 'dashboard' %}">EventGrid</a>
+                        <i class="bi bi-chevron-right small text-muted"></i>
+                        <span class="text-dark fw-medium">Workspace</span>
+                        {% endblock %}
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Quick Demo Role Switcher -->
+                    <button type="button" class="btn btn-light btn-sm border text-muted px-2 py-1" data-bs-toggle="modal" data-bs-target="#demoAccountsModal" title="Switch Demo Account">
+                        <i class="bi bi-person-badge text-primary me-1"></i> <span class="d-none d-md-inline small fw-medium text-dark">Demo Roles</span>
+                    </button>
+
+                    <!-- Notifications Action -->
+                    <a href="{% url 'notifications:notification_list' %}" class="topbar-btn"
+                        title="Notification Center">
+                        <i class="bi bi-bell"></i>
+                        {% if unread_notifications_count > 0 %}
+                        <span class="topbar-badge">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- User Dropdown Menu -->
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2 py-1 px-2 border-0 bg-transparent"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="sidebar-user-avatar" style="width: 26px; height: 26px; font-size: 0.7rem;">
+                                {{ user.username|make_list|first|upper }}
+                            </div>
+                            <span class="d-none d-sm-inline small text-dark fw-medium">{{ user.username }}</span>
+                            <i class="bi bi-chevron-down small text-muted" style="font-size: 0.7rem;"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="small fw-semibold text-dark">{{ user.get_full_name|default:user.username }}
+                                </div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ user.email|default:"No email set"
+                                    }}</div>
+                            </li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i
+                                        class="bi bi-person me-2 text-muted"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:edit_profile' %}"><i
+                                        class="bi bi-sliders me-2 text-muted"></i> Edit Account</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:change_password' %}"><i
+                                        class="bi bi-key me-2 text-muted"></i> Change Password</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i
+                                        class="bi bi-box-arrow-right me-2"></i> Log Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+            {% endif %}
+
+            <!-- Content Area -->
+            <main class="{% if user.is_authenticated %}app-content{% else %}container py-4 flex-grow-1{% endif %}">
+                <!-- Flash Notification Banners -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show d-flex align-items-center"
+                    role="alert">
+                    {% if message.tags == 'success' %}
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    {% elif message.tags == 'warning' %}
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    {% else %}
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    {% endif %}
+                    <div class="flex-grow-1">{{ message }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                <!-- Child templates inject content here -->
+                {% endblock %}
+            </main>
+
+            {% if not user.is_authenticated %}
+            <!-- Public Footer -->
+            <footer class="public-footer mt-auto">
+                <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-semibold text-dark">EventGrid</span>
+                        <span class="text-muted">&bull; Event Management &amp; Volunteer Coordination Platform</span>
+                    </div>
+                    <div class="d-flex gap-3 text-muted">
+                        <a href="{% url 'events:event_list' %}" class="text-muted">Events</a>
+                        <a href="{% url 'organizations:organization_list' %}" class="text-muted">Organizations</a>
+                        <a href="{% url 'accounts:login' %}" class="text-muted">Sign In</a>
+                        <a href="{% url 'accounts:register' %}" class="text-muted">Get Started</a>
+                    </div>
+                </div>
+            </footer>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- DEMO ACCOUNTS QUICK-LAUNCHER MODAL -->
+    <div class="modal fade" id="demoAccountsModal" tabindex="-1" aria-labelledby="demoAccountsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold" id="demoAccountsModalLabel">
+                        <i class="bi bi-person-badge text-primary me-2"></i> Instant Demo Accounts
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-3">
+                        Click any credential pill to instantly copy to clipboard, or choose a role to sign in:
+                    </p>
+
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <!-- Universal Admin -->
+                        <div class="p-2 border rounded d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small text-dark">Platform SuperAdmin (Universal)</div>
+                                <span class="copy-pill me-1" data-copy="admin" title="Click to copy username">admin</span>
+                                <span class="copy-pill" data-copy="Admin@123" title="Click to copy password">Admin@123</span>
+                            </div>
+                            <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">Sign In</a>
+                        </div>
+
+                        <!-- Org Admin -->
+                        <div class="p-2 border rounded d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small text-dark">Org Admin (Apex Institute)</div>
+                                <span class="copy-pill me-1" data-copy="manager1" title="Click to copy username">manager1</span>
+                                <span class="copy-pill" data-copy="Manager@123" title="Click to copy password">Manager@123</span>
+                            </div>
+                            <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">Sign In</a>
+                        </div>
+
+                        <!-- Volunteer -->
+                        <div class="p-2 border rounded d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small text-dark">Student Volunteer (Alex Rivera)</div>
+                                <span class="copy-pill me-1" data-copy="alex_volunteer" title="Click to copy username">alex_volunteer</span>
+                                <span class="copy-pill" data-copy="Volunteer@123" title="Click to copy password">Volunteer@123</span>
+                            </div>
+                            <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">Sign In</a>
+                        </div>
+
+                        <!-- Participant -->
+                        <div class="p-2 border rounded d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small text-dark">Participant (Sam Wilson)</div>
+                                <span class="copy-pill me-1" data-copy="student_sam" title="Click to copy username">student_sam</span>
+                                <span class="copy-pill" data-copy="Student@123" title="Click to copy password">Student@123</span>
+                            </div>
+                            <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">Sign In</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2 bg-light">
+                    <small class="text-muted me-auto">Pre-seeded with real events &amp; roster data.</small>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm">Proceed to Login &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JavaScript Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- EventGrid Centralized Application JS -->
+    <script src="{% static 'js/app.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

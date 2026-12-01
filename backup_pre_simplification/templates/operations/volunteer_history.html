@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer History - EventGrid{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Volunteer Operational History</h2>
+        <p class="text-muted mb-0">Record of past events, festivals, and operational shifts served.</p>
+    </div>
+    <a href="{% url 'operations:volunteer_dashboard' %}" class="btn btn-outline-primary btn-sm">
+        Volunteer Dashboard &rarr;
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Event Name</th>
+                        <th>Assigned Role</th>
+                        <th>Event Date</th>
+                        <th>Organization / Host</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assignments %}
+                        <tr>
+                            <td class="ps-3">
+                                <a href="{% url 'events:event_detail' pk=a.event.pk %}" class="fw-bold text-decoration-none">
+                                    {{ a.event.title }}
+                                </a>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ a.assigned_role }}</span></td>
+                            <td class="small text-secondary">{{ a.start_date|date:"F d, Y" }}</td>
+                            <td>
+                                {{ a.event.organization.name }}
+                                {% if a.event.organizer_club %}
+                                    <small class="text-muted d-block">{{ a.event.organizer_club.name }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if a.status == 'COMPLETED' %}bg-dark
+                                    {% elif a.status == 'CONFIRMED' %}bg-success
+                                    {% elif a.status == 'ASSIGNED' %}bg-warning text-dark
+                                    {% elif a.status == 'DECLINED' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ a.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <a href="{% url 'recommendations:volunteer_feedback' assignment_id=a.pk %}" class="btn btn-outline-primary btn-sm">
+                                    {% if a.feedback %}Edit Feedback{% else %}Evaluate{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                No volunteering history recorded yet.<br>
+                                <a href="{% url 'events:event_list' %}" class="btn btn-primary btn-sm mt-3">Find Upcoming Events to Volunteer</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

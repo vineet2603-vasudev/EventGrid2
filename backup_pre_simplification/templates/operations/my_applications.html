@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}My Volunteer Applications - EventGrid{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">My Volunteer Applications</h2>
+        <p class="text-muted mb-0">Track review decisions and status of applications submitted for upcoming events.</p>
+    </div>
+    <a href="{% url 'events:event_list' %}" class="btn btn-outline-primary btn-sm">
+        Explore Events to Volunteer &rarr;
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Event</th>
+                        <th>Organization</th>
+                        <th>Preferred Role</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td class="ps-3">
+                                <a href="{% url 'events:event_detail' pk=app.event.pk %}" class="fw-bold text-decoration-none">
+                                    {{ app.event.title }}
+                                </a>
+                                <div class="small text-muted">{{ app.event.start_date|date:"M d, Y" }} &bull; {{ app.event.venue }}</div>
+                            </td>
+                            <td>{{ app.event.organization.name }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ app.preferred_role }}</span></td>
+                            <td class="small text-muted">{{ app.applied_at|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if app.status == 'APPROVED' %}bg-success
+                                    {% elif app.status == 'PENDING' %}bg-warning text-dark
+                                    {% elif app.status == 'REJECTED' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ app.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'operations:application_detail' event_id=app.event.pk app_id=app.pk %}" class="btn btn-outline-secondary">
+                                        View Details
+                                    </a>
+                                    {% if app.status == 'PENDING' %}
+                                        <a href="{% url 'operations:withdraw_application' app_id=app.pk %}" class="btn btn-outline-danger" data-confirm="Are you sure you want to withdraw this application?">
+                                            Withdraw
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <i class="bi bi-file-earmark-x empty-icon"></i>
+                                    <h5>No applications submitted</h5>
+                                    <p class="text-muted small">You haven't submitted any volunteer applications yet.</p>
+                                    <a href="{% url 'events:event_list' %}" class="btn btn-primary btn-sm mt-2">
+                                        <i class="bi bi-search"></i> Find Events
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Event Reports & Analytics - EventGrid{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'reports:reports_dashboard' %}">Reports</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Event Analytics</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Event Performance & Turnout Analytics</h2>
+            <p class="text-muted mb-0">Cross-event comparison of attendee registrations, volunteer staffing, and task
+                completion.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'reports:export_event_reports_csv' %}?{{ filters.urlencode }}"
+                class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+            <a href="{% url 'reports:printable_report' 'events' %}?{{ filters.urlencode }}" target="_blank"
+                class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-printer"></i> Print / PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Search Events</label>
+                    <input type="text" name="search" class="form-control form-control-sm"
+                        placeholder="Title, description, org..." value="{{ filters.search|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Event</label>
+                    <select name="event_id" class="form-select form-select-sm">
+                        <option value="">All Events</option>
+                        {% for ev in scoped_events %}
+                        <option value="{{ ev.id }}" {% if filters.event_id == ev.id|stringformat:"s" %}selected{% endif %}>{{ ev.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="department_id" class="form-select form-select-sm">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if filters.department_id == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Club</label>
+                    <select name="club_id" class="form-select form-select-sm">
+                        <option value="">All Clubs</option>
+                        {% for club in clubs %}
+                        <option value="{{ club.id }}" {% if filters.club_id == club.id|stringformat:"s" %}selected{% endif %}>{{ club.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Category</label>
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        {% for val, label in categories %}
+                        <option value="{{ val }}" {% if filters.category == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        {% for val, label in statuses %}
+                        <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">From Date</label>
+                    <input type="date" name="date_from" class="form-control form-control-sm"
+                        value="{{ filters.date_from|default:'' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">To Date</label>
+                    <input type="date" name="date_to" class="form-control form-control-sm"
+                        value="{{ filters.date_to|default:'' }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                    <a href="{% url 'reports:event_reports' %}" class="btn btn-outline-secondary btn-sm"
+                        title="Clear Filters">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Event</th>
+                        <th>Organization</th>
+                        <th>Category</th>
+                        <th>Dates</th>
+                        <th class="text-center">Registrations</th>
+                        <th class="text-center">Volunteers</th>
+                        <th class="text-center">Squads</th>
+                        <th style="min-width: 140px;">Task Progress</th>
+                        <th class="text-center">Incidents</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in event_data %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'events:event_detail' item.event.pk %}"
+                                class="fw-bold text-decoration-none text-dark">
+                                {{ item.event.title }}
+                            </a>
+                            <br>
+                            <span
+                                class="badge {% if item.event.status == 'PUBLISHED' %}bg-success{% elif item.event.status == 'COMPLETED' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ item.event.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ item.event.organization.name }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ item.event.get_category_display }}</span>
+                        </td>
+                        <td class="small text-muted">
+                            {{ item.event.start_date|date:"M d, Y" }}
+                            {% if item.event.end_date != item.event.start_date %}
+                            - {{ item.event.end_date|date:"M d, Y" }}
+                            {% endif %}
+                        </td>
+                        <td class="text-center fw-bold">{{ item.registrations_count }}</td>
+                        <td class="text-center">
+                            <span class="fw-semibold text-success">{{ item.assignments_count }}</span>
+                            <small class="text-muted">/ {{ item.applications_count }} apps</small>
+                        </td>
+                        <td class="text-center">{{ item.teams_count }}</td>
+                        <td>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>{{ item.tasks_completed }}/{{ item.tasks_total }}</span>
+                                <span>{{ item.task_rate }}%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-success" role="progressbar" data-progress="{{ item.task_rate }}" aria-valuenow="{{ item.task_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            {% if item.incidents_open > 0 %}
+                            <span class="badge bg-danger">{{ item.incidents_open }} Open</span>
+                            {% else %}
+                            <span class="badge bg-light text-muted border">{{ item.incidents_total }} total</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            No events found matching the specified filter criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

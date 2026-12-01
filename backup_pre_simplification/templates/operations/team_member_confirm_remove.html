@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Removal - {{ membership.volunteer.username }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_detail' team_id=team.pk %}">{{ team.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_members' team_id=team.pk %}">Members</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Confirm Removal</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 border-top border-danger border-4">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold text-danger mb-2">Remove Team Member</h3>
+                <p class="text-muted mb-4">
+                    Are you sure you want to remove <strong>{{ membership.volunteer.get_full_name|default:membership.volunteer.username }}</strong> (@{{ membership.volunteer.username }}) from <strong>{{ team.name }}</strong>?
+                </p>
+
+                <div class="alert alert-info small mb-4">
+                    <strong>Note:</strong> Removing this volunteer will mark their membership as inactive. All tasks previously assigned to them will be preserved in the event log.
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'operations:team_members' team_id=team.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger px-4">Confirm Removal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

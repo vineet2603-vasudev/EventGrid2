@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Record #{{ record.id }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:event_attendance' event_id=event.pk %}">Attendance</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Record #{{ record.id }}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <h3 class="fw-bold mb-1">Attendance Log</h3>
+                        <p class="text-muted mb-0">Volunteer: <strong>{{ record.volunteer.get_full_name|default:record.volunteer.username }}</strong> (@{{ record.volunteer.username }})</p>
+                    </div>
+                    <div>
+                        <span class="badge 
+                            {% if record.status == 'PRESENT' %}bg-success
+                            {% elif record.status == 'LATE' %}bg-warning text-dark
+                            {% elif record.status == 'ABSENT' %}bg-danger
+                            {% else %}bg-secondary{% endif %} fs-6">
+                            {{ record.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-3 py-3 border-top border-bottom my-3">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Event</small>
+                        <span class="fw-bold">{{ event.title }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Assignment Role</small>
+                        <span class="fw-bold">{{ record.volunteer_assignment.assigned_role }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Scheduled Duty Date</small>
+                        <span class="fw-bold">{{ record.attendance_date|date:"F d, Y" }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Scheduled Duty Times</small>
+                        <span class="fw-bold">{{ record.volunteer_assignment.start_time|time:"H:i" }} - {{ record.volunteer_assignment.end_time|time:"H:i" }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Check-in Timestamp</small>
+                        <span class="fw-bold {% if record.check_in_time %}text-dark{% else %}text-muted{% endif %}">
+                            {{ record.check_in_time|date:"M d, Y, H:i:s"|default:"Not checked in" }}
+                        </span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Check-out Timestamp</small>
+                        <span class="fw-bold {% if record.check_out_time %}text-dark{% else %}text-muted{% endif %}">
+                            {{ record.check_out_time|date:"M d, Y, H:i:s"|default:"Not checked out" }}
+                        </span>
+                    </div>
+                </div>
+
+                {% if record.marked_by %}
+                    <div class="alert alert-info small mb-4">
+                        <h6 class="fw-bold mb-1">Manual Correction Audit:</h6>
+                        <div>Adjusted by: <strong>@{{ record.marked_by.username }}</strong></div>
+                        <div>Reason: <em>{{ record.correction_reason }}</em></div>
+                        <div class="text-muted">Last Updated: {{ record.updated_at|date:"M d, Y, H:i:s" }}</div>
+                    </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{% url 'operations:event_attendance' event_id=event.pk %}" class="btn btn-outline-secondary">
+                        &larr; Back to Event Roster
+                    </a>
+                    {% if can_manage %}
+                        <a href="{% url 'operations:attendance_correction' attendance_id=record.pk %}" class="btn btn-primary">
+                            Correct Record
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

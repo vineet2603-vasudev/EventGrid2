@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title|default:"Post Announcement" }} &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+{% if event %}
+<a href="{% url 'events:event_list' %}">Events</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<a href="{% url 'events:event_detail' event.id %}">{{ event.title }}</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">{% if is_edit %}Edit Announcement{% else %}Post Announcement{% endif %}</span>
+{% else %}
+<a href="{% url 'events:event_updates_list' %}">Announcements</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">{% if is_edit %}Edit Announcement{% else %}New Announcement{% endif %}</span>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-megaphone me-2 text-primary"></i>
+                    {% if is_edit %}Edit Announcement{% elif event %}Post Announcement for {{ event.title }}{% else %}Post New Announcement{% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                {% if event %}
+                <div class="p-3 bg-light rounded border mb-4">
+                    <div class="small text-muted text-uppercase fw-semibold" style="letter-spacing: 0.5px;">Target Event</div>
+                    <h6 class="fw-bold text-dark mb-0 mt-1">{{ event.title }}</h6>
+                    <div class="small text-muted">{{ event.start_date|date:"M d, Y" }} &bull; {{ event.venue }}</div>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if not event %}
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark">Scope / Target Event</label>
+                        {{ form.event }}
+                        <div class="form-text text-muted">Leave as "General Announcement" for website/campus-wide visibility, or select a specific event.</div>
+                        {{ form.event.errors }}
+                    </div>
+                    {% else %}
+                        {{ form.event }}
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark">Announcement Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {{ form.title.errors }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-medium small text-dark">Message Content <span class="text-danger">*</span></label>
+                        {{ form.content }}
+                        <div class="form-text text-muted">Broadcast important scheduling updates, venue changes, or requirements to registered students and volunteers.</div>
+                        {{ form.content.errors }}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        {% if event %}
+                        <a href="{% url 'events:event_detail' event.id %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% else %}
+                        <a href="{% url 'events:event_updates_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary px-4">
+                            {% if is_edit %}Save Changes{% else %}Publish Announcement{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

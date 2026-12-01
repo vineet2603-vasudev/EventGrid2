@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Members - {{ team.name }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_list' event_id=event.pk %}">Teams</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_detail' team_id=team.pk %}">{{ team.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Members</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Roster: {{ team.name }}</h2>
+        <p class="text-muted mb-0">Event: <strong>{{ event.title }}</strong> &bull; Total active members: <strong>{{ active_members.count }}</strong></p>
+    </div>
+    {% if can_manage %}
+        <a href="{% url 'operations:team_add_member' team_id=team.pk %}" class="btn btn-primary">
+            + Add Volunteer Member
+        </a>
+    {% endif %}
+</div>
+
+<!-- Active Members Table -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0">Active Team Members</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if active_members %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Role in Team</th>
+                            <th>Joined On</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in active_members %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ m.volunteer.get_full_name|default:m.volunteer.username }}</div>
+                                    <div class="text-muted small">@{{ m.volunteer.username }} &bull; {{ m.volunteer.email }}</div>
+                                </td>
+                                <td>
+                                    {% if m.role == 'TEAM_LEAD' %}
+                                        <span class="badge bg-info text-dark">Team Lead</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark border">Team Member</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">
+                                    {{ m.joined_at|date:"M d, Y, h:i A" }}
+                                </td>
+                                <td class="text-end">
+                                    {% if can_manage %}
+                                        <a href="{% url 'operations:team_remove_member' team_id=team.pk membership_id=m.pk %}" class="btn btn-outline-danger btn-sm">
+                                            Remove
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                No active members in this team.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Inactive / Past Members Table -->
+{% if inactive_members %}
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light py-3">
+            <h6 class="fw-bold mb-0 text-muted">Past / Deactivated Members (Historical Log)</h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Former Role</th>
+                            <th>Joined On</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in inactive_members %}
+                            <tr>
+                                <td>
+                                    <div>{{ m.volunteer.username }}</div>
+                                    <small>{{ m.volunteer.email }}</small>
+                                </td>
+                                <td>{{ m.get_role_display }}</td>
+                                <td class="small">{{ m.joined_at|date:"M d, Y" }}</td>
+                                <td><span class="badge bg-secondary">Deactivated</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

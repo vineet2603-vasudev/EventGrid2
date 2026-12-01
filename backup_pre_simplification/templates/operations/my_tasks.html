@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}My Assigned Tasks - EventGrid{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h3 fw-bold mb-1">My Assigned Tasks</h2>
+        <p class="text-muted mb-0">Track and manage operational duties assigned to you across all events.</p>
+    </div>
+</div>
+
+<!-- Task Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <a href="{% url 'operations:my_tasks' %}" class="text-decoration-none">
+            <div class="card card-hover shadow-sm border-0 {% if not status_filter %}border-start border-dark border-4 bg-light{% endif %}">
+                <div class="card-body py-3">
+                    <small class="text-muted d-block">All Tasks</small>
+                    <span class="h4 fw-bold text-dark">{{ tasks.count }}</span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'operations:my_tasks' %}?status=IN_PROGRESS" class="text-decoration-none">
+            <div class="card card-hover shadow-sm border-0 {% if status_filter == 'IN_PROGRESS' %}border-start border-primary border-4 bg-light{% endif %}">
+                <div class="card-body py-3">
+                    <small class="text-muted d-block">In Progress</small>
+                    <span class="h4 fw-bold text-primary">{{ in_progress_count }}</span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'operations:my_tasks' %}?status=PENDING" class="text-decoration-none">
+            <div class="card card-hover shadow-sm border-0 {% if status_filter == 'PENDING' %}border-start border-secondary border-4 bg-light{% endif %}">
+                <div class="card-body py-3">
+                    <small class="text-muted d-block">Pending</small>
+                    <span class="h4 fw-bold text-secondary">{{ pending_count }}</span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'operations:my_tasks' %}?status=COMPLETED" class="text-decoration-none">
+            <div class="card card-hover shadow-sm border-0 {% if status_filter == 'COMPLETED' %}border-start border-success border-4 bg-light{% endif %}">
+                <div class="card-body py-3">
+                    <small class="text-muted d-block">Completed</small>
+                    <span class="h4 fw-bold text-success">{{ completed_count }}</span>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Tasks Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if tasks %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Task Title</th>
+                            <th>Event</th>
+                            <th>Team</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'operations:task_detail' task_id=task.pk %}" class="fw-bold text-decoration-none text-dark">
+                                        {{ task.title }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'events:event_detail' pk=task.event.pk %}" class="text-decoration-none text-muted small">
+                                        {{ task.event.title }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'operations:team_detail' team_id=task.team.pk %}" class="badge bg-light text-dark border text-decoration-none">
+                                        {{ task.team.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if task.priority == 'URGENT' %}bg-danger
+                                        {% elif task.priority == 'HIGH' %}bg-warning text-dark
+                                        {% elif task.priority == 'MEDIUM' %}bg-primary
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ task.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if task.status == 'COMPLETED' %}bg-success
+                                        {% elif task.status == 'IN_PROGRESS' %}bg-primary
+                                        {% elif task.status == 'BLOCKED' %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ task.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">
+                                    {{ task.due_date|date:"M d, Y"|default:"-" }}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'operations:task_detail' task_id=task.pk %}" class="btn btn-outline-primary btn-sm">Update / View</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-check2-all empty-icon"></i>
+                <h5>No tasks assigned in this category</h5>
+                <p class="text-muted small">When team leads or managers delegate duties to you, they will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

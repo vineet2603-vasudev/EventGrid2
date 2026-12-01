@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Assignments &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Volunteer Assignments</span>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">Volunteer Assignments</h1>
+        <p class="text-muted mb-0">Active operational duties, shift times, and volunteer roles.</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card border shadow-sm p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <select name="event" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Events</option>
+                {% for ev in events %}
+                <option value="{{ ev.id }}" {% if selected_event == ev.id|stringformat:"s" %}selected{% endif %}>
+                    {{ ev.title }} ({{ ev.start_date }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="ASSIGNED" {% if selected_status == 'ASSIGNED' %}selected{% endif %}>Assigned</option>
+                <option value="CONFIRMED" {% if selected_status == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                <option value="COMPLETED" {% if selected_status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                <option value="CANCELLED" {% if selected_status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+        {% if selected_event or selected_status %}
+        <div class="col-md-3">
+            <a href="{% url 'operations:assignment_list' %}" class="btn btn-outline-secondary btn-sm w-100">Clear Filters</a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Volunteer</th>
+                    <th>Volunteer ID</th>
+                    <th>Event</th>
+                    <th>Role</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in assignments %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-dark">{{ a.volunteer.get_full_name|default:a.volunteer.username }}</div>
+                        <small class="text-muted">@{{ a.volunteer.username }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-primary border font-monospace">
+                            {{ a.volunteer.volunteer_profile.volunteer_id|default:"VOL-PENDING" }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'events:event_detail' a.event.id %}" class="text-dark fw-medium text-decoration-none">
+                            {{ a.event.title }}
+                        </a>
+                        <div class="small text-muted">{{ a.event.venue }}</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            {{ a.assigned_role }}
+                        </span>
+                    </td>
+                    <td class="small">
+                        <div>{{ a.start_date|date:"M d, Y" }}</div>
+                        <div class="text-muted">{{ a.start_time|time:"g:i A" }} - {{ a.end_time|time:"g:i A" }}</div>
+                    </td>
+                    <td>
+                        <span class="badge {% if a.status == 'COMPLETED' %}bg-success-subtle text-success border{% elif a.status == 'ASSIGNED' %}bg-primary-subtle text-primary border{% elif a.status == 'CONFIRMED' %}bg-info-subtle text-info-emphasis border{% else %}bg-secondary-subtle text-secondary border{% endif %}">
+                            {{ a.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-flex justify-content-end gap-1">
+                            <a href="{% url 'operations:assignment_detail' a.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="View Details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'operations:assignment_edit' a.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'operations:assignment_delete' a.id %}" class="btn btn-sm btn-outline-danger py-1 px-2" title="Remove">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">No volunteer assignments found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

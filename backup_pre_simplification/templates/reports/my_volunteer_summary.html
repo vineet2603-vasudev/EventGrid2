@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}My Volunteer Summary - EventGrid{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb & Header -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'reports:reports_dashboard' %}">Reports</a></li>
+            <li class="breadcrumb-item active" aria-current="page">My Volunteer Transcript</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h3 fw-bold mb-1">My Personal Volunteer Summary</h2>
+            <p class="text-muted mb-0">Official service transcript, logged duty hours, attendance integrity, and task
+                history.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'reports:export_my_summary_csv' %}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export My CSV
+            </a>
+            <a href="{% url 'reports:printable_report' 'my-summary' %}" target="_blank"
+                class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-printer"></i> Print Certificate / Summary
+            </a>
+        </div>
+    </div>
+
+    <!-- Personal Metrics Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Service Hours -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-primary border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Total Hours Volunteered</span>
+                    <h3 class="fw-bold my-1 text-primary">{{ summary.total_hours }} hrs</h3>
+                    <small class="text-muted">Calculated from check-in logs</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Days -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-success border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Attendance Record</span>
+                    <h3 class="fw-bold my-1 text-success">{{ summary.present_count }} Days</h3>
+                    <small class="text-muted">{{ summary.late_count }} late, {{ summary.absent_count }} absent</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Assignments -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-info border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Mobilization</span>
+                    <h3 class="fw-bold my-1 text-info">{{ summary.total_assignments }}</h3>
+                    <small class="text-muted">{{ summary.active_assignments }} active, {{ summary.completed_assignments }} completed</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Velocity -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100 border-0 border-start border-warning border-4">
+                <div class="card-body">
+                    <span class="small text-muted text-uppercase fw-semibold">Task Completion</span>
+                    <h3 class="fw-bold my-1 text-warning">{{ summary.task_completion_rate }}%</h3>
+                    <small class="text-muted">{{ summary.completed_tasks }} of {{ summary.total_tasks }} tasks finished</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Attendance Log -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title fw-bold mb-0">Duty Attendance & Duration Log</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Event</th>
+                                <th>Check-In</th>
+                                <th>Check-Out</th>
+                                <th class="text-center">Hours</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in summary.attendance_records %}
+                            <tr>
+                                <td class="fw-semibold">{{ item.attendance.attendance_date|date:"M d, Y" }}</td>
+                                <td>{{ item.attendance.event.title }}</td>
+                                <td class="small text-muted">{{ item.attendance.check_in_time|date:"H:i"|default:"-" }}
+                                </td>
+                                <td class="small text-muted">{{ item.attendance.check_out_time|date:"H:i"|default:"-" }}
+                                </td>
+                                <td class="text-center fw-bold text-primary">
+                                    {% if item.duration_hours > 0 %}{{ item.duration_hours }} hrs{% else %}-{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if item.attendance.status == 'PRESENT' %}
+                                    <span class="badge bg-success">Present</span>
+                                    {% elif item.attendance.status == 'LATE' %}
+                                    <span class="badge bg-warning text-dark">Late</span>
+                                    {% elif item.attendance.status == 'ABSENT' %}
+                                    <span class="badge bg-danger">Absent</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Not Marked</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    No attendance records logged yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Assignments & Teams -->
+        <div class="col-lg-4">
+            <!-- Operational Squad Memberships -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">My Operational Squads</h6>
+                </div>
+                <div class="card-body">
+                    {% for tm in summary.team_memberships %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">{{ tm.team.name }}</span>
+                            <span
+                                class="badge {% if tm.role == 'TEAM_LEAD' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ tm.get_role_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted d-block">{{ tm.team.event.title }}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">Not assigned to any operational squads yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Event Assignments -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">My Event Assignments</h6>
+                </div>
+                <div class="card-body">
+                    {% for assign in summary.assignments %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">{{ assign.assigned_role }}</span>
+                            <span
+                                class="badge {% if assign.status == 'CONFIRMED' %}bg-success{% elif assign.status == 'COMPLETED' %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                                {{ assign.get_status_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted d-block">{{ assign.event.title }}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">No active event assignments yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Records &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Attendance Records</span>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">
+            {% if event %}Attendance for: {{ event.title }}{% else %}Attendance Monitoring{% endif %}
+        </h1>
+        <p class="text-muted mb-0">Track volunteer punch-in, punch-out, operational status, and adjustments.</p>
+    </div>
+</div>
+
+{% if events %}
+<!-- Filters -->
+<div class="card border shadow-sm p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <select name="event" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Events</option>
+                {% for ev in events %}
+                <option value="{{ ev.id }}" {% if selected_event == ev.id|stringformat:"s" %}selected{% endif %}>
+                    {{ ev.title }} ({{ ev.start_date }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="PRESENT" {% if selected_status == 'PRESENT' %}selected{% endif %}>Present</option>
+                <option value="LATE" {% if selected_status == 'LATE' %}selected{% endif %}>Late</option>
+                <option value="ABSENT" {% if selected_status == 'ABSENT' %}selected{% endif %}>Absent</option>
+                <option value="NOT_MARKED" {% if selected_status == 'NOT_MARKED' %}selected{% endif %}>Not Marked</option>
+            </select>
+        </div>
+        {% if selected_event or selected_status %}
+        <div class="col-md-3">
+            <a href="{% url 'operations:attendance_list' %}" class="btn btn-outline-secondary btn-sm w-100">Clear Filters</a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endif %}
+
+<div class="card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Volunteer</th>
+                    <th>Volunteer ID</th>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Punch In</th>
+                    <th>Punch Out</th>
+                    <th>Status</th>
+                    <th>Correction</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for att in attendances %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-dark">{{ att.volunteer.get_full_name|default:att.volunteer.username }}</div>
+                        <small class="text-muted">@{{ att.volunteer.username }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-primary border font-monospace">
+                            {{ att.volunteer.volunteer_profile.volunteer_id|default:"VOL-PENDING" }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'events:event_detail' att.event.id %}" class="text-dark fw-medium text-decoration-none">
+                            {{ att.event.title }}
+                        </a>
+                    </td>
+                    <td class="small">{{ att.attendance_date|date:"M d, Y" }}</td>
+                    <td class="small">
+                        {% if att.check_in_time %}
+                        <span class="text-success fw-medium"><i class="bi bi-box-arrow-in-right me-1"></i>{{ att.check_in_time|time:"g:i A" }}</span>
+                        {% else %}
+                        <span class="text-muted">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td class="small">
+                        {% if att.check_out_time %}
+                        <span class="text-danger fw-medium"><i class="bi bi-box-arrow-right me-1"></i>{{ att.check_out_time|time:"g:i A" }}</span>
+                        {% else %}
+                        <span class="text-muted">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if att.status == 'PRESENT' %}bg-success-subtle text-success border border-success-subtle{% elif att.status == 'LATE' %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% elif att.status == 'ABSENT' %}bg-danger-subtle text-danger border border-danger-subtle{% else %}bg-secondary-subtle text-secondary border{% endif %}">
+                            {{ att.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="small text-muted" style="max-width: 200px;">
+                        {% if att.marked_by %}
+                        <span class="d-block text-dark fw-medium">By: {{ att.marked_by.username }}</span>
+                        <span class="d-block text-truncate" title="{{ att.correction_reason }}">{{ att.correction_reason }}</span>
+                        {% else %}
+                        <span>System recorded</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'operations:attendance_correct' att.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Manual Correction">
+                            <i class="bi bi-pencil-square me-1"></i> Correct
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-5">No attendance records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

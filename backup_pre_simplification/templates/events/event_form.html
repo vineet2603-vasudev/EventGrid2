@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        {% if parent_event %}
+            <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=parent_event.pk %}">{{ parent_event.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Add Sub-Event</li>
+        {% elif is_edit %}
+            <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Edit</li>
+        {% else %}
+            <li class="breadcrumb-item active" aria-current="page">Create Event</li>
+        {% endif %}
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="card-title mb-0">{{ title }}</h4>
+            </div>
+            <div class="card-body p-4">
+                {% if parent_event %}
+                    <div class="alert alert-info mb-4">
+                        <strong>Parent Festival:</strong> {{ parent_event.title }} ({{ parent_event.organization.name }})<br>
+                        <small>This sub-event will automatically belong to <strong>{{ parent_event.organization.name }}</strong>.</small>
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Organization & Parent Event -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.organization.id_for_label }}" class="form-label fw-semibold">Organization *</label>
+                            {{ form.organization }}
+                            {% if form.organization.errors %}<div class="text-danger small mt-1">{{ form.organization.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.parent_event.id_for_label }}" class="form-label fw-semibold">Parent Event (Optional)</label>
+                            {{ form.parent_event }}
+                            <div class="form-text small">Select if this is a sub-event of a festival.</div>
+                            {% if form.parent_event.errors %}<div class="text-danger small mt-1">{{ form.parent_event.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Organizing Club & Department -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.organizer_club.id_for_label }}" class="form-label fw-semibold">Organizing Club</label>
+                            {{ form.organizer_club }}
+                            {% if form.organizer_club.errors %}<div class="text-danger small mt-1">{{ form.organizer_club.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.department.id_for_label }}" class="form-label fw-semibold">Hosting Department</label>
+                            {{ form.department }}
+                            {% if form.department.errors %}<div class="text-danger small mt-1">{{ form.department.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Event Title *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <!-- Category & Venue -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">Category *</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.venue.id_for_label }}" class="form-label fw-semibold">Venue / Location *</label>
+                            {{ form.venue }}
+                            {% if form.venue.errors %}<div class="text-danger small mt-1">{{ form.venue.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Description &amp; Guidelines</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <!-- Schedule: Dates & Times -->
+                    <div class="card bg-light border-0 p-3 mb-3">
+                        <h6 class="fw-bold mb-3">Event Schedule</h6>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="{{ form.start_date.id_for_label }}" class="form-label small fw-semibold">Start Date *</label>
+                                {{ form.start_date }}
+                                {% if form.start_date.errors %}<div class="text-danger small mt-1">{{ form.start_date.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.start_time.id_for_label }}" class="form-label small fw-semibold">Start Time *</label>
+                                {{ form.start_time }}
+                                {% if form.start_time.errors %}<div class="text-danger small mt-1">{{ form.start_time.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.end_date.id_for_label }}" class="form-label small fw-semibold">End Date *</label>
+                                {{ form.end_date }}
+                                {% if form.end_date.errors %}<div class="text-danger small mt-1">{{ form.end_date.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.end_time.id_for_label }}" class="form-label small fw-semibold">End Time *</label>
+                                {{ form.end_time }}
+                                {% if form.end_time.errors %}<div class="text-danger small mt-1">{{ form.end_time.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registration Settings -->
+                    <div class="card bg-light border-0 p-3 mb-3">
+                        <h6 class="fw-bold mb-2">Participant Registration Rules</h6>
+                        <div class="form-check mb-3">
+                            {{ form.registration_required }}
+                            <label for="{{ form.registration_required.id_for_label }}" class="form-check-label fw-semibold">
+                                Registration Required
+                            </label>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.registration_start.id_for_label }}" class="form-label small fw-semibold">Registration Opens</label>
+                                {{ form.registration_start }}
+                                {% if form.registration_start.errors %}<div class="text-danger small mt-1">{{ form.registration_start.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.registration_deadline.id_for_label }}" class="form-label small fw-semibold">Registration Deadline</label>
+                                {{ form.registration_deadline }}
+                                {% if form.registration_deadline.errors %}<div class="text-danger small mt-1">{{ form.registration_deadline.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.max_participants.id_for_label }}" class="form-label small fw-semibold">Max Participants</label>
+                                {{ form.max_participants }}
+                                {% if form.max_participants.errors %}<div class="text-danger small mt-1">{{ form.max_participants.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visibility & Status -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.visibility.id_for_label }}" class="form-label fw-semibold">Visibility *</label>
+                            {{ form.visibility }}
+                            {% if form.visibility.errors %}<div class="text-danger small mt-1">{{ form.visibility.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold">Status *</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}<div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        {% if is_edit %}
+                            <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% else %}
+                            <a href="{% url 'events:event_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary fw-semibold">
+                            {% if is_edit %}Save Changes{% else %}Create Event{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

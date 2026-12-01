@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply to Volunteer - {{ event.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Volunteer Application</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white py-3">
+                <h4 class="card-title mb-0">Volunteer Application</h4>
+            </div>
+            <div class="card-body p-4">
+                <!-- Event Brief -->
+                <div class="card bg-light border-0 p-3 mb-3">
+                    <h5 class="fw-bold mb-1">{{ event.title }}</h5>
+                    <p class="text-muted small mb-2">{{ event.organization.name }} {% if event.organizer_club %}&bull; {{ event.organizer_club.name }}{% endif %}</p>
+                    <div class="small text-secondary">
+                        <div><strong>Dates:</strong> {{ event.start_date|date:"M d, Y" }} &mdash; {{ event.end_date|date:"M d, Y" }}</div>
+                        <div><strong>Venue:</strong> {{ event.venue }}</div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info py-2 small mb-3">
+                    Applying as: <strong>{{ user.username }}</strong> ({{ user.email }})
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.preferred_role.id_for_label }}" class="form-label fw-semibold">Preferred Role *</label>
+                        {{ form.preferred_role }}
+                        {% if form.preferred_role.errors %}<div class="text-danger small mt-1">{{ form.preferred_role.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.skills.id_for_label }}" class="form-label fw-semibold">Relevant Skills &amp; Strengths *</label>
+                        {{ form.skills }}
+                        {% if form.skills.errors %}<div class="text-danger small mt-1">{{ form.skills.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.experience.id_for_label }}" class="form-label fw-semibold">Prior Experience</label>
+                        {{ form.experience }}
+                        {% if form.experience.errors %}<div class="text-danger small mt-1">{{ form.experience.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.availability_notes.id_for_label }}" class="form-label fw-semibold">Availability Preferences</label>
+                        {{ form.availability_notes }}
+                        {% if form.availability_notes.errors %}<div class="text-danger small mt-1">{{ form.availability_notes.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success fw-semibold px-4">
+                            Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

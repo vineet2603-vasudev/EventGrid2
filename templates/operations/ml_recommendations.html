@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Recommender &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<a href="{% url 'operations:volunteer_list' %}">Volunteer Pool</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">ML Recommender</span>
+{% endblock %}
+
+{% block content %}
+<!-- Header Bar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">ML Volunteer Recommender</h1>
+        <p class="text-muted mb-0">
+            Find and assign best-fit volunteers based on your event and required skills.
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Match Criteria Form -->
+    <div class="col-lg-4">
+        <div class="card border shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-sliders me-2 text-primary"></i> Match Criteria
+                </h6>
+            </div>
+            <div class="card-body p-4">
+                <form method="get" action="{% url 'operations:ml_recommend' %}">
+                    <input type="hidden" name="submitted" value="1">
+
+                    <!-- Optional Target Event -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark">Target Event (Optional)</label>
+                        <select name="event" class="form-select form-select-sm">
+                            <option value="">-- Select an Event --</option>
+                            {% for ev in managed_events %}
+                            <option value="{{ ev.id }}" {% if selected_event and selected_event.id == ev.id %}selected{% endif %}>
+                                {{ ev.title }} ({{ ev.start_date|date:"M d, Y" }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text text-muted small">Selecting an event enables 1-click assignment and conflict checks.</div>
+                    </div>
+
+                    <!-- Target Experience -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark">Total Events Experience</label>
+                        <input type="number" name="total_events" min="0" max="100" value="{{ total_events }}" class="form-control form-control-sm" required>
+                    </div>
+
+                    <!-- Required Skills Checkboxes -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark d-block mb-2">Required Skills</label>
+                        <div class="d-flex flex-column gap-2 p-3 bg-light rounded border">
+                            {% for skill in all_skills %}
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="skills" value="{{ skill }}" id="skill_{{ forloop.counter }}" {% if skill in selected_skills %}checked{% endif %}>
+                                <label class="form-check-label small text-dark" for="skill_{{ forloop.counter }}">
+                                    {{ skill }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Top N Count -->
+                    <div class="mb-4">
+                        <label class="form-label fw-medium small text-dark">Results to Display</label>
+                        <select name="top_n" class="form-select form-select-sm">
+                            <option value="5" {% if top_n == 5 %}selected{% endif %}>Top 5 Volunteers</option>
+                            <option value="10" {% if top_n == 10 %}selected{% endif %}>Top 10 Volunteers</option>
+                            <option value="15" {% if top_n == 15 %}selected{% endif %}>Top 15 Volunteers</option>
+                            <option value="20" {% if top_n == 20 %}selected{% endif %}>Top 20 Volunteers</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-stars me-1"></i> Recommend Volunteers
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Ranked Recommendations Results -->
+    <div class="col-lg-8">
+        <div class="card border shadow-sm">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="fw-bold mb-0 text-dark">
+                        Top {{ top_n }} Recommended Volunteers
+                    </h5>
+                    {% if selected_skills %}
+                    <small class="text-muted">
+                        Skills: {{ selected_skills|join:", " }}
+                    </small>
+                    {% endif %}
+                </div>
+                {% if selected_event %}
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                    Event: {{ selected_event.title }}
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th style="width: 56px;">Rank</th>
+                            <th>Volunteer</th>
+                            <th>Match Score</th>
+                            <th>Experience</th>
+                            <th>Skills</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in recommendations %}
+                        <tr>
+                            <td>
+                                <span class="badge rounded-pill {% if rec.rank == 1 %}bg-primary text-white{% elif rec.rank <= 3 %}bg-primary-subtle text-primary border border-primary-subtle{% else %}bg-light text-secondary border{% endif %} px-2 py-1">
+                                    #{{ rec.rank }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ rec.name }}</div>
+                                <div class="d-flex align-items-center gap-2 mt-1">
+                                    <span class="badge bg-light text-primary border font-monospace" style="font-size: 0.7rem;">
+                                        {{ rec.volunteer_id }}
+                                    </span>
+                                    {% if rec.already_assigned %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">Assigned</span>
+                                    {% elif rec.has_conflict %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size: 0.7rem;">Shift Conflict</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted d-block mt-1">{{ rec.email }}</small>
+                            </td>
+                            <td style="min-width: 120px;">
+                                <div class="d-flex justify-content-between align-items-center small mb-1">
+                                    <span class="fw-bold text-primary">{{ rec.match_pct }}%</span>
+                                    <span class="text-muted" style="font-size: 0.72rem;">match</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ rec.bar_width_pct }}%;"></div>
+                                </div>
+                            </td>
+                            <td class="small">
+                                <span class="fw-semibold text-dark">{{ rec.total_events }}</span>
+                                <span class="text-muted">events</span>
+                            </td>
+                            <td style="max-width: 240px;">
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% for sk in rec.skills_list %}
+                                    <span class="badge {% if sk in rec.matched_skills %}bg-success-subtle text-success border border-success-subtle{% else %}bg-light text-secondary border{% endif %}" style="font-size: 0.7rem; font-weight: 500;">
+                                        {% if sk in rec.matched_skills %}<i class="bi bi-check2 me-1"></i>{% endif %}{{ sk }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                {% if rec.db_user %}
+                                    {% if selected_event and not rec.already_assigned %}
+                                    <a href="{% url 'operations:event_assign_volunteer' selected_event.id %}?volunteer={{ rec.db_user.id }}" class="btn btn-sm btn-primary py-1 px-2 mb-1">
+                                        <i class="bi bi-person-check me-1"></i>Assign
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'operations:volunteer_detail' rec.db_user.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2 mb-1" title="View Profile">
+                                        Profile
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                No matching volunteers found for the selected criteria.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

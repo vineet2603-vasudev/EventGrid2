@@ -1,0 +1,612 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">Dashboard</span>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-header-title h3 fw-bold text-dark mb-1">
+            {% if is_admin %}
+            Platform Administration Dashboard
+            {% elif is_manager %}
+            Event Manager Workspace
+            {% elif is_volunteer %}
+            Hello, {{ user.first_name|default:profile.full_name|default:user.username }} <span class="badge bg-primary text-white font-monospace fs-6 align-middle">{{ volunteer_id }}</span>
+            {% else %}
+            Student &amp; Participant Portal
+            {% endif %}
+        </h1>
+        <p class="page-header-desc text-muted mb-0">
+            {% if is_volunteer %}
+            Overview of your current operational activities and assigned shifts.
+            {% else %}
+            Welcome back, <span class="fw-medium text-dark">{{ profile.full_name|default:user.username }}</span>. Overview of your current operational activities.
+            {% endif %}
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+        {% if is_admin %}
+        <a href="{% url 'operations:ml_recommend' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-stars me-1"></i> ML Recommender
+        </a>
+        <a href="{% url 'accounts:admin_manager_create' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i> Add Manager
+        </a>
+        <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> New Event
+        </a>
+        {% elif is_manager %}
+        <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Create Event
+        </a>
+        <a href="{% url 'events:announcement_create' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-megaphone me-1"></i> Post Announcement
+        </a>
+        <a href="{% url 'operations:volunteer_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-people me-1"></i> Volunteer Pool
+        </a>
+        {% elif is_volunteer %}
+        <a href="{% url 'operations:availability_add' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-calendar-plus me-1"></i> Add Availability
+        </a>
+        <a href="{% url 'operations:my_assignments' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-card-checklist me-1"></i> View Shifts
+        </a>
+        {% else %}
+        <a href="{% url 'events:event_list' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-compass me-1"></i> Explore Events
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if is_admin %}
+<!-- =======================================================================
+     1. ADMIN VIEWPORT
+     ======================================================================= -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Total Users</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ admin_total_users }}</div>
+                    <div class="small text-muted mt-1">{{ admin_total_managers }} Mgrs &bull; {{ admin_total_volunteers }} Vols &bull; {{ admin_total_students }} Std</div>
+                </div>
+                <div class="p-2 bg-primary-subtle text-primary rounded">
+                    <i class="bi bi-people fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">All Events</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ admin_total_events }}</div>
+                    <div class="small text-muted mt-1">Platform-wide events</div>
+                </div>
+                <div class="p-2 bg-success-subtle text-success rounded">
+                    <i class="bi bi-calendar-event fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Registrations</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ admin_total_registrations }}</div>
+                    <div class="small text-muted mt-1">Active student tickets</div>
+                </div>
+                <div class="p-2 bg-info-subtle text-info-emphasis rounded">
+                    <i class="bi bi-ticket-perforated fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Volunteer Shifts</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ admin_total_assignments }}</div>
+                    <div class="small text-muted mt-1">{{ admin_total_attendances }} attendance records</div>
+                </div>
+                <div class="p-2 bg-warning-subtle text-warning-emphasis rounded">
+                    <i class="bi bi-person-check fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Events -->
+    <div class="col-lg-7">
+        <div class="card border shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar3 me-2 text-primary"></i> Recent Platform Events</h6>
+                <a href="{% url 'events:my_events' %}" class="small text-decoration-none">View All &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in recent_events %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'events:event_detail' event.id %}" class="fw-semibold text-dark text-decoration-none d-block">
+                                    {{ event.title }}
+                                </a>
+                                <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ event.venue }}</small>
+                            </td>
+                            <td class="small">{{ event.start_date }}</td>
+                            <td>
+                                {% if event.status == 'PUBLISHED' %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Published</span>
+                                {% elif event.status == 'DRAFT' %}
+                                <span class="badge bg-secondary-subtle text-secondary border">Draft</span>
+                                {% elif event.status == 'COMPLETED' %}
+                                <span class="badge bg-primary-subtle text-primary border">Completed</span>
+                                {% else %}
+                                <span class="badge bg-danger-subtle text-danger border">{{ event.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'events:event_detail' event.id %}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="View Event">
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No events found on the platform.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="col-lg-5">
+        <div class="card border shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-people me-2 text-primary"></i> Newly Joined Users</h6>
+                <a href="{% url 'accounts:admin_user_list' %}" class="small text-decoration-none">Manage Users &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in recent_users %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ u.get_full_name|default:u.username }}</div>
+                                <small class="text-muted">{{ u.email|default:u.username }}</small>
+                            </td>
+                            <td>
+                                <span class="badge {% if u.profile.is_admin %}bg-danger-subtle text-danger border border-danger-subtle{% elif u.profile.is_manager %}bg-primary-subtle text-primary border border-primary-subtle{% elif u.profile.is_volunteer %}bg-info-subtle text-info-emphasis border border-info-subtle{% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %}">
+                                    {{ u.profile.get_role_display|default:"Student" }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'accounts:admin_user_edit' u.id %}" class="btn btn-sm btn-outline-secondary py-0 px-2">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No users registered yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif is_manager %}
+<!-- =======================================================================
+     2. MANAGER VIEWPORT
+     ======================================================================= -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">My Events</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ my_events_count }}</div>
+                    <div class="small text-muted mt-1">Events managed by you</div>
+                </div>
+                <div class="p-2 bg-primary-subtle text-primary rounded">
+                    <i class="bi bi-calendar3 fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Registered Students</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ mgr_registrations_count }}</div>
+                    <div class="small text-muted mt-1">Across your events</div>
+                </div>
+                <div class="p-2 bg-success-subtle text-success rounded">
+                    <i class="bi bi-mortarboard fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Volunteers Assigned</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ mgr_assignments_count }}</div>
+                    <div class="small text-muted mt-1">Operational crew</div>
+                </div>
+                <div class="p-2 bg-info-subtle text-info-emphasis rounded">
+                    <i class="bi bi-people fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Attendance Logged</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ mgr_attendances_count }}</div>
+                    <div class="small text-muted mt-1">Duty punches recorded</div>
+                </div>
+                <div class="p-2 bg-warning-subtle text-warning-emphasis rounded">
+                    <i class="bi bi-clock-history fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Managed Events -->
+    <div class="col-lg-8">
+        <div class="card border shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar-check me-2 text-primary"></i> My Active &amp; Upcoming Events</h6>
+                <a href="{% url 'events:my_events' %}" class="small text-decoration-none">View All &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>Title</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in my_events %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'events:event_detail' event.id %}" class="fw-semibold text-dark text-decoration-none">
+                                    {{ event.title }}
+                                </a>
+                                <div class="small text-muted">{{ event.venue }}</div>
+                            </td>
+                            <td class="small">{{ event.start_date }}</td>
+                            <td>
+                                <span class="badge {% if event.status == 'PUBLISHED' %}bg-success-subtle text-success border border-success-subtle{% elif event.status == 'DRAFT' %}bg-secondary-subtle text-secondary border{% else %}bg-primary-subtle text-primary border{% endif %}">
+                                    {{ event.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'operations:event_assign_volunteer' event.id %}" class="btn btn-sm btn-outline-primary py-0 px-2" title="Assign Volunteer">
+                                        <i class="bi bi-person-plus"></i>
+                                    </a>
+                                    <a href="{% url 'events:event_edit' event.id %}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Edit Event">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'events:event_registrations_list' event.id %}" class="btn btn-sm btn-outline-info py-0 px-2" title="Registrations">
+                                        <i class="bi bi-ticket-perforated"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No events created yet.
+                                <div class="mt-2">
+                                    <a href="{% url 'events:event_create' %}" class="btn btn-sm btn-primary">Create Your First Event</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Operations Tools -->
+    <div class="col-lg-4">
+        <div class="card border shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-lightning-charge me-2 text-warning"></i> Operational Actions</h6>
+            </div>
+            <div class="card-body d-flex flex-column gap-2">
+                <a href="{% url 'events:event_create' %}" class="btn btn-outline-primary text-start d-flex align-items-center gap-2 py-2">
+                    <i class="bi bi-plus-circle fs-5 text-primary"></i>
+                    <div>
+                        <div class="fw-semibold text-dark">Create Event</div>
+                        <div class="small text-muted">Draft a new schedule &amp; venue</div>
+                    </div>
+                </a>
+                <a href="{% url 'events:announcement_create' %}" class="btn btn-outline-primary text-start d-flex align-items-center gap-2 py-2">
+                    <i class="bi bi-megaphone fs-5 text-primary"></i>
+                    <div>
+                        <div class="fw-semibold text-dark">Post Announcement</div>
+                        <div class="small text-muted">Broadcast platform or event updates</div>
+                    </div>
+                </a>
+                <a href="{% url 'operations:volunteer_list' %}" class="btn btn-outline-secondary text-start d-flex align-items-center gap-2 py-2">
+                    <i class="bi bi-people fs-5 text-secondary"></i>
+                    <div>
+                        <div class="fw-semibold text-dark">Browse Volunteer Pool</div>
+                        <div class="small text-muted">Review available skills &amp; IDs</div>
+                    </div>
+                </a>
+                <a href="{% url 'operations:ml_recommend' %}" class="btn btn-outline-primary text-start d-flex align-items-center gap-2 py-2">
+                    <i class="bi bi-stars fs-5 text-primary"></i>
+                    <div>
+                        <div class="fw-semibold text-dark">ML Volunteer Recommender</div>
+                        <div class="small text-muted">Smart skill-based volunteer matching</div>
+                    </div>
+                </a>
+                <a href="{% url 'operations:attendance_list' %}" class="btn btn-outline-secondary text-start d-flex align-items-center gap-2 py-2">
+                    <i class="bi bi-clock-history fs-5 text-secondary"></i>
+                    <div>
+                        <div class="fw-semibold text-dark">Monitor Attendance</div>
+                        <div class="small text-muted">Track punches &amp; manual corrections</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif is_volunteer %}
+<!-- =======================================================================
+     3. VOLUNTEER VIEWPORT
+     ======================================================================= -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-4">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Active Shifts</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ active_shifts.count }}</div>
+                    <div class="small text-muted mt-1">Assigned duties</div>
+                </div>
+                <div class="p-2 bg-info-subtle text-info-emphasis rounded">
+                    <i class="bi bi-calendar2-week fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Completed Shifts</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ completed_shifts_count }}</div>
+                    <div class="small text-muted mt-1">Successful operations</div>
+                </div>
+                <div class="p-2 bg-success-subtle text-success rounded">
+                    <i class="bi bi-check-circle fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Service Hours</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ total_service_hours }} hrs</div>
+                    <div class="small text-muted mt-1">Logged duty time</div>
+                </div>
+                <div class="p-2 bg-warning-subtle text-warning-emphasis rounded">
+                    <i class="bi bi-stopwatch fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Assignments Table -->
+<div class="card border shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-card-checklist me-2 text-primary"></i> Current &amp; Upcoming Assigned Shifts</h6>
+        <a href="{% url 'operations:my_assignments' %}" class="small text-decoration-none">All Shifts &rarr;</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Event</th>
+                    <th>Assigned Role</th>
+                    <th>Schedule</th>
+                    <th>Reporting Instructions</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in active_shifts %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-dark">{{ assignment.event.title }}</div>
+                        <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ assignment.event.venue }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            {{ assignment.assigned_role }}
+                        </span>
+                    </td>
+                    <td class="small">
+                        <div>{{ assignment.start_date }}</div>
+                        <div class="text-muted">{{ assignment.start_time|time:"g:i A" }} - {{ assignment.end_time|time:"g:i A" }}</div>
+                    </td>
+                    <td class="small text-muted" style="max-width: 280px;">
+                        {{ assignment.reporting_instructions|default:"Check in with event manager on site." }}
+                    </td>
+                    <td>
+                        <a href="{% url 'operations:assignment_detail' assignment.id %}" class="btn btn-sm btn-outline-primary py-1 px-2">
+                            View / Punch &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        You have no active assignments right now. Make sure your availability is marked!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<!-- =======================================================================
+     4. STUDENT / PARTICIPANT VIEWPORT
+     ======================================================================= -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-4">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Upcoming Events</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ upcoming_registrations.count }}</div>
+                    <div class="small text-muted mt-1">Confirmed registrations</div>
+                </div>
+                <div class="p-2 bg-primary-subtle text-primary rounded">
+                    <i class="bi bi-ticket-perforated fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Past Participations</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ past_registrations.count }}</div>
+                    <div class="small text-muted mt-1">Attended events</div>
+                </div>
+                <div class="p-2 bg-secondary-subtle text-secondary rounded">
+                    <i class="bi bi-archive fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="card border shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium text-uppercase" style="letter-spacing: 0.5px;">Available to Explore</div>
+                    <div class="h3 fw-bold text-dark mt-1 mb-0">{{ published_events.count }}</div>
+                    <div class="small text-muted mt-1">Events accepting registration</div>
+                </div>
+                <div class="p-2 bg-success-subtle text-success rounded">
+                    <i class="bi bi-compass fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Registrations -->
+<div class="card border shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar3-event me-2 text-primary"></i> My Upcoming Registered Events</h6>
+        <a href="{% url 'events:my_registrations' %}" class="small text-decoration-none">All Registrations &rarr;</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Event</th>
+                    <th>Date &amp; Time</th>
+                    <th>Venue</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in upcoming_registrations %}
+                <tr>
+                    <td>
+                        <a href="{% url 'events:event_detail' reg.event.id %}" class="fw-semibold text-dark text-decoration-none">
+                            {{ reg.event.title }}
+                        </a>
+                    </td>
+                    <td class="small">{{ reg.event.start_date }} at {{ reg.event.start_time|time:"g:i A" }}</td>
+                    <td class="small text-muted">{{ reg.event.venue }}</td>
+                    <td>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Registered</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'events:event_detail' reg.event.id %}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="View Event">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        You have not registered for any upcoming events yet.
+                        <div class="mt-2">
+                            <a href="{% url 'events:event_list' %}" class="btn btn-sm btn-primary">Browse Published Events</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

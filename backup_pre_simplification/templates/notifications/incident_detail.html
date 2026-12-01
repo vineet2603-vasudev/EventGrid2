@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Incident #{{ incident.id }} - {{ incident.title }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'notifications:incident_list' %}">Incidents</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#{{ incident.id }} - {{ incident.title }}</li>
+    </ol>
+</nav>
+
+<!-- Main Incident Card -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <h2 class="h3 fw-bold mb-0">#{{ incident.id }}: {{ incident.title }}</h2>
+                    <span class="badge 
+                        {% if incident.priority == 'CRITICAL' %}bg-danger
+                        {% elif incident.priority == 'HIGH' %}bg-warning text-dark
+                        {% elif incident.priority == 'MEDIUM' %}bg-primary
+                        {% else %}bg-secondary{% endif %}">
+                        {{ incident.get_priority_display }} Priority
+                    </span>
+                    <span class="badge 
+                        {% if incident.status == 'CLOSED' %}bg-dark
+                        {% elif incident.status == 'RESOLVED' %}bg-success
+                        {% elif incident.status == 'IN_PROGRESS' %}bg-primary
+                        {% elif incident.status == 'ASSIGNED' %}bg-info text-dark
+                        {% elif incident.status == 'ACKNOWLEDGED' %}bg-warning text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ incident.get_status_display }}
+                    </span>
+                </div>
+                <p class="text-muted mb-0">
+                    Event: <strong><a href="{% url 'events:event_detail' pk=event.pk %}" class="text-decoration-none">{{ event.title }}</a></strong>
+                    &bull; Location Zone: <strong class="text-dark">{{ incident.location_zone }}</strong>
+                    &bull; Category: <strong>{{ incident.get_category_display }}</strong>
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap gap-2">
+                {% if can_ack and incident.status == 'REPORTED' %}
+                    <form method="post" action="{% url 'notifications:incident_acknowledge' incident_id=incident.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning btn-sm">Acknowledge</button>
+                    </form>
+                {% endif %}
+
+                {% if is_manager %}
+                    <a href="{% url 'notifications:incident_assign' incident_id=incident.pk %}" class="btn btn-outline-primary btn-sm">
+                        {% if incident.assigned_to or incident.assigned_team %}Reassign{% else %}Assign Responder{% endif %}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="p-3 bg-light rounded text-dark mb-4">
+            <h6 class="fw-bold mb-1">Situation Report:</h6>
+            {{ incident.description|linebreaks }}
+        </div>
+
+        <div class="row g-3 border-top pt-3">
+            <div class="col-md-3">
+                <small class="text-muted d-block">Reported By</small>
+                <span class="fw-bold">@{{ incident.reported_by.username }}</span>
+                <div class="small text-muted">{{ incident.created_at|date:"M d, Y, h:i A" }}</div>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Assigned Squad</small>
+                {% if incident.assigned_team %}
+                    <span class="badge bg-light text-dark border">{{ incident.assigned_team.name }}</span>
+                {% else %}
+                    <span class="text-muted fst-italic">None Designated</span>
+                {% endif %}
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Primary Responder</small>
+                {% if incident.assigned_to %}
+                    <span class="fw-bold text-primary">@{{ incident.assigned_to.username }}</span>
+                {% else %}
+                    <span class="text-muted fst-italic">Unassigned</span>
+                {% endif %}
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Resolution Time</small>
+                {% if incident.resolved_at %}
+                    <span class="text-success fw-bold">{{ incident.resolved_at|date:"M d, Y, h:i A" }}</span>
+                {% else %}
+                    <span class="text-muted">In Progress / Unresolved</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Volunteer Dispatch Invitation Banner -->
+{% if user_pending_assignment %}
+    <div class="alert alert-warning border shadow-sm mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5 class="alert-heading fw-bold mb-1">Dispatch Request for You</h5>
+                <p class="mb-0">You have been dispatched by <strong>@{{ user_pending_assignment.assigned_by.username }}</strong> to resolve this incident.</p>
+            </div>
+            <form method="post" action="{% url 'notifications:incident_respond_assignment' assignment_id=user_pending_assignment.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <button type="submit" name="action" value="accept" class="btn btn-success btn-sm">Accept Dispatch</button>
+                <button type="submit" name="action" value="decline" class="btn btn-outline-danger btn-sm">Decline</button>
+            </form>
+        </div>
+    </div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Left Column: Status Updater -->
+    {% if can_update %}
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 border-top border-primary border-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-2">Update Incident Lifecycle</h5>
+                    <p class="text-muted small mb-3">Keep coordinators updated on progress and resolution.</p>
+
+                    <form method="post" action="{% url 'notifications:incident_update_status' incident_id=incident.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ status_form.status.id_for_label }}" class="form-label fw-bold">Current Status</label>
+                            {{ status_form.status }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Update Lifecycle Status</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Right Column: Responder & Assignment History -->
+    <div class="{% if can_update %}col-lg-7{% else %}col-12{% endif %}">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">Dispatch & Assignment History</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if assignments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Volunteer</th>
+                                    <th>Assigned By</th>
+                                    <th>Status</th>
+                                    <th>Dispatched At</th>
+                                    <th>Responded At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for a in assignments %}
+                                    <tr>
+                                        <td>
+                                            <span class="fw-bold">@{{ a.volunteer.username }}</span>
+                                        </td>
+                                        <td class="small text-muted">@{{ a.assigned_by.username }}</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if a.status == 'ACCEPTED' %}bg-success
+                                                {% elif a.status == 'DECLINED' %}bg-danger
+                                                {% elif a.status == 'COMPLETED' %}bg-dark
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ a.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="small text-muted">{{ a.assigned_at|date:"M d, H:i" }}</td>
+                                        <td class="small text-muted">{{ a.responded_at|date:"M d, H:i"|default:"-" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-4 text-center text-muted">
+                        No specific responder assignments logged yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

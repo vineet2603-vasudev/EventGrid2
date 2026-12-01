@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} &mdash; EventGrid{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{% url 'dashboard' %}">EventGrid</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<a href="{% url 'operations:assignment_list' %}">Assignments</a>
+<i class="bi bi-chevron-right small text-muted"></i>
+<span class="text-dark fw-medium">{{ title }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+    <div class="col-lg-7">
+        <div class="card border shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-person-plus me-2 text-primary"></i> {{ title }}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="p-3 bg-light rounded border mb-4">
+                    <div class="small text-muted text-uppercase fw-semibold" style="letter-spacing: 0.5px;">Target Event</div>
+                    <h5 class="fw-bold text-dark mb-0 mt-1">{{ event.title }}</h5>
+                    <div class="small text-muted">{{ event.start_date|date:"M d, Y" }} &bull; {{ event.venue }}</div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Volunteer Selection -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark">Select Volunteer <span class="text-danger">*</span></label>
+                        {{ form.volunteer }}
+                        <small class="text-muted">Only users with the Volunteer role appear here.</small>
+                        {{ form.volunteer.errors }}
+                    </div>
+
+                    <!-- Assigned Role -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark">Assigned Operational Role <span class="text-danger">*</span></label>
+                        {{ form.assigned_role }}
+                        <small class="text-muted">e.g. Stage Coordinator, Registration Desk Lead, Tech/AV Crew, Gate Usher.</small>
+                        {{ form.assigned_role.errors }}
+                    </div>
+
+                    <!-- Reporting Instructions -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small text-dark">Reporting Instructions <span class="text-danger">*</span></label>
+                        {{ form.reporting_instructions }}
+                        <small class="text-muted">Specify reporting location, check-in gate, dress code, and briefing time.</small>
+                        {{ form.reporting_instructions.errors }}
+                    </div>
+
+                    <!-- Schedule Dates -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small text-dark">Start Date <span class="text-danger">*</span></label>
+                            {{ form.start_date }}
+                            {{ form.start_date.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small text-dark">End Date <span class="text-danger">*</span></label>
+                            {{ form.end_date }}
+                            {{ form.end_date.errors }}
+                        </div>
+                    </div>
+
+                    <!-- Schedule Times -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small text-dark">Shift Start Time <span class="text-danger">*</span></label>
+                            {{ form.start_time }}
+                            {{ form.start_time.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small text-dark">Shift End Time <span class="text-danger">*</span></label>
+                            {{ form.end_time }}
+                            {{ form.end_time.errors }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a href="{% url 'operations:assignment_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            {% if is_edit %}Save Changes{% else %}Assign Volunteer{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if ml_recommendations %}
+    <div class="col-lg-5">
+        <div class="card border shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-stars me-1 text-primary"></i> ML Top Volunteer Matches
+                </h6>
+                <a href="{% url 'operations:ml_recommend' %}?event={{ event.id }}" class="small text-decoration-none">Full Recommender &rarr;</a>
+            </div>
+            <div class="card-body p-3">
+                <p class="text-muted small mb-3">
+                    Recommended volunteers for <strong>{{ event.get_category_display }}</strong> ({{ ml_suggested_skills|join:", " }}):
+                </p>
+                <div class="d-flex flex-column gap-2">
+                    {% for rec in ml_recommendations %}
+                    <div class="p-2 border rounded bg-light d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-dark small text-truncate">
+                                #{{ rec.rank }} {{ rec.name }}
+                                <span class="badge bg-white text-primary border font-monospace ms-1" style="font-size: 0.65rem;">{{ rec.volunteer_id }}</span>
+                            </div>
+                            <div class="text-muted" style="font-size: 0.72rem;">
+                                {{ rec.match_pct }}% match &bull; {{ rec.total_events }} events &bull; {{ rec.skills }}
+                            </div>
+                        </div>
+                        {% if rec.db_user %}
+                            {% if rec.already_assigned %}
+                            <span class="badge bg-success-subtle text-success border flex-shrink-0">Assigned</span>
+                            {% else %}
+                            <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0 select-ml-vol-btn" data-user-id="{{ rec.db_user.id }}">
+                                Select
+                            </button>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectEl = document.getElementById('id_volunteer');
+    document.querySelectorAll('.select-ml-vol-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            if (selectEl) {
+                selectEl.value = this.getAttribute('data-user-id');
+                selectEl.focus();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

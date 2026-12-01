@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Managed Events - EventGrid{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Managed Events</h2>
+        <p class="text-muted mb-0">Events and competitions you are authorized to manage as an Organization Admin or Manager.</p>
+    </div>
+    <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-sm fw-semibold">
+        + Create Event
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Event Title</th>
+                        <th>Organization / Club</th>
+                        <th>Date &amp; Venue</th>
+                        <th>Status</th>
+                        <th>Participants</th>
+                        <th class="text-end pe-3">Management</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in managed_events %}
+                        <tr>
+                            <td class="ps-3">
+                                <a href="{% url 'events:event_detail' pk=event.pk %}" class="fw-bold text-decoration-none">
+                                    {{ event.title }}
+                                </a>
+                                {% if event.parent_event %}
+                                    <div class="small text-muted">Sub-event of {{ event.parent_event.title }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>{{ event.organization.name }}</div>
+                                {% if event.organizer_club %}
+                                    <small class="text-primary">{{ event.organizer_club.name }}</small>
+                                {% endif %}
+                            </td>
+                            <td class="small text-secondary">
+                                {{ event.start_date|date:"M d, Y" }}<br>
+                                {{ event.venue }}
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if event.status == 'PUBLISHED' %}bg-success
+                                    {% elif event.status == 'DRAFT' %}bg-secondary
+                                    {% elif event.status == 'CANCELLED' %}bg-danger
+                                    {% else %}bg-dark{% endif %}">
+                                    {{ event.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="fw-semibold">{{ event.active_registrations_count }}</span>
+                                {% if event.max_participants %}<span class="text-muted small"> / {{ event.max_participants }}</span>{% endif %}
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'events:event_detail' pk=event.pk %}" class="btn btn-outline-primary">View</a>
+                                    <a href="{% url 'events:event_edit' pk=event.pk %}" class="btn btn-outline-secondary">Edit</a>
+                                    <a href="{% url 'events:event_registrations_list' pk=event.pk %}" class="btn btn-outline-dark">Registrations</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                You do not currently have any events under your management.<br>
+                                <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-sm mt-3">Create First Event</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Incident #{{ incident.id }} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'notifications:incident_list' %}">Incidents</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'notifications:incident_detail' incident_id=incident.pk %}">#{{ incident.id }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Assign Responder</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold mb-1">Assign Incident Responder</h3>
+                <p class="text-muted mb-4">Incident: <strong>{{ incident.title }}</strong> ({{ incident.location_zone }})</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.assigned_team.id_for_label }}" class="form-label fw-bold">Delegate to Operational Squad</label>
+                        {{ form.assigned_team }}
+                        {% if form.assigned_team.errors %}
+                            <div class="text-danger small mt-1">{{ form.assigned_team.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Select an active team for this event (e.g. Stage Crew, Tech Team, Security).</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.assigned_to.id_for_label }}" class="form-label fw-bold">Designate Specific Responder</label>
+                        {{ form.assigned_to }}
+                        {% if form.assigned_to.errors %}
+                            <div class="text-danger small mt-1">{{ form.assigned_to.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">An in-app dispatch notification will be delivered immediately to this volunteer.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'notifications:incident_detail' incident_id=incident.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Confirm Assignment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

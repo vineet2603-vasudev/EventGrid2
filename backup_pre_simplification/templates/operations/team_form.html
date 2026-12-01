@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Team - {{ team.name }}{% else %}Create Team - {{ event.title }}{% endif %} - EventGrid{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' pk=event.pk %}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'operations:team_list' event_id=event.pk %}">Teams</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% if is_edit %}Edit {{ team.name }}{% else %}Create Team{% endif %}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold mb-1">{% if is_edit %}Edit Team: {{ team.name }}{% else %}Create Operational Team{% endif %}</h3>
+                <p class="text-muted mb-4">For Event: <strong>{{ event.title }}</strong> ({{ event.organization.name }})</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label fw-bold">Team Name <span class="text-danger">*</span></label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Unique name for this squad (e.g. Stage Crew, Registration Desk, Tech Support, Security).</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">Description & Scope</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Detail the responsibilities, expected deliverables, and coordination requirements.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.team_lead.id_for_label }}" class="form-label fw-bold">Designated Team Lead (Optional)</label>
+                        {{ form.team_lead }}
+                        {% if form.team_lead.errors %}
+                            <div class="text-danger small mt-1">{{ form.team_lead.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Select an approved and assigned volunteer for this event to lead the team.</div>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                            Team is currently active
+                        </label>
+                        {% if form.is_active.errors %}
+                            <div class="text-danger small mt-1">{{ form.is_active.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        {% if is_edit %}
+                            <a href="{% url 'operations:team_detail' team_id=team.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% else %}
+                            <a href="{% url 'operations:team_list' event_id=event.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary px-4">
+                            {% if is_edit %}Save Changes{% else %}Create Team{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

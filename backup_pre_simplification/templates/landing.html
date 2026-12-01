@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+
+{% block title %}EventGrid &mdash; One Platform. Every Event. Complete Control.{% endblock %}
+
+{% block content %}
+<div class="py-2">
+
+    <!-- 1. PROFESSIONAL HERO SECTION -->
+    <section class="text-center py-5 my-3" style="max-width: 860px; margin: 0 auto;">
+        <!-- Announcement Tag -->
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 rounded-pill border bg-white small text-secondary">
+            <span class="badge bg-primary" style="font-size: 0.7rem; font-weight: 600;">NEW</span>
+            <span class="fw-medium text-dark">EventGrid 2.0 &bull; Intelligent Volunteer &amp; Operations Management</span>
+        </div>
+
+        <!-- Main Headline -->
+        <h1 class="display-5 fw-bold mb-3 text-dark" style="letter-spacing: -0.03em; line-height: 1.15;">
+            One Platform. Every Event.<br>
+            <span style="color: var(--eg-accent);">Complete Control.</span>
+        </h1>
+
+        <!-- Product Description -->
+        <p class="lead text-secondary mb-4 mx-auto" style="max-width: 680px; font-size: 1.125rem; line-height: 1.6;">
+            EventGrid streamlines multi-track event logistics, mobilizes volunteers with intelligent skill matching, coordinates squad tasks, and delivers real-time operational telemetry &mdash; all from a single unified cockpit.
+        </p>
+
+        <!-- Call to Action Buttons -->
+        <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap mb-4">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-columns-gap me-2"></i> Open Dashboard &rarr;
+                </a>
+                <a href="{% url 'events:event_list' %}" class="btn btn-secondary btn-lg px-4">
+                    Explore Events
+                </a>
+            {% else %}
+                <a href="{% url 'events:event_list' %}" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-compass me-2"></i> Explore Events
+                </a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-lg px-4">
+                    Get Started Free
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-lg px-3" data-bs-toggle="modal" data-bs-target="#demoAccountsModal">
+                    <i class="bi bi-person-badge me-1"></i> Demo Accounts
+                </button>
+            {% endif %}
+        </div>
+
+        <!-- Trust & Compliance Indicators -->
+        <div class="d-flex justify-content-center align-items-center gap-4 text-muted small flex-wrap pt-2">
+            <span><i class="bi bi-shield-check text-success me-1"></i> Role-Based Access</span>
+            <span><i class="bi bi-cpu text-primary me-1"></i> ML Candidate Matching</span>
+            <span><i class="bi bi-qr-code text-dark me-1"></i> QR Attendance Verification</span>
+            <span><i class="bi bi-file-earmark-spreadsheet text-secondary me-1"></i> RFC-4180 CSV Reports</span>
+        </div>
+    </section>
+
+    <!-- 2. HIGH-LEVEL METRICS SUMMARY BAR -->
+    <section class="my-5" style="max-width: 1080px; margin: 0 auto;">
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">Organizations</div>
+                    <div class="stat-value">5+</div>
+                    <div class="stat-subtext">Colleges, clubs &amp; entities</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">Events Managed</div>
+                    <div class="stat-value">12+</div>
+                    <div class="stat-subtext">Hackathons, summits &amp; expos</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">Volunteer Squads</div>
+                    <div class="stat-value">8+</div>
+                    <div class="stat-subtext">Coordinated teams on duty</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">Attendance Accuracy</div>
+                    <div class="stat-value text-success">100%</div>
+                    <div class="stat-subtext">Audit-trail verified</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. FEATURE OVERVIEW -->
+    <section class="my-5 py-4" style="max-width: 1080px; margin: 0 auto;">
+        <div class="text-center mb-5" style="max-width: 640px; margin: 0 auto;">
+            <h2 class="h3 fw-bold text-dark mb-2">Built for operational precision at every scale</h2>
+            <p class="text-secondary small">
+                From academic symposiums to large-scale multi-day festivals, EventGrid equips organizers with purpose-built tools for every stage of event execution.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Pillar 1: Event Management -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 p-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-light text-primary border p-2">
+                            <i class="bi bi-calendar3 fs-5"></i>
+                        </span>
+                        <h3 class="h6 fw-bold text-dark mb-0">Event Management</h3>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        Design multi-track agendas, configure attendee ticketing, assign venues, and orchestrate parent-child sub-events seamlessly.
+                    </p>
+                    <ul class="list-unstyled text-muted small mb-0 mt-auto">
+                        <li class="mb-1"><i class="bi bi-check2 text-primary me-1"></i> Multi-track schedules</li>
+                        <li class="mb-1"><i class="bi bi-check2 text-primary me-1"></i> Registration deadlines</li>
+                        <li><i class="bi bi-check2 text-primary me-1"></i> Sub-event hierarchy</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pillar 2: Volunteer Coordination -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 p-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-light text-success border p-2">
+                            <i class="bi bi-people fs-5 text-success"></i>
+                        </span>
+                        <h3 class="h6 fw-bold text-dark mb-0">Volunteer Coordination</h3>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        Match volunteers to roles via machine learning scoring, manage availability windows, and track live check-ins with QR scanning.
+                    </p>
+                    <ul class="list-unstyled text-muted small mb-0 mt-auto">
+                        <li class="mb-1"><i class="bi bi-check2 text-success me-1"></i> ML Candidate Matcher</li>
+                        <li class="mb-1"><i class="bi bi-check2 text-success me-1"></i> Shift schedule planner</li>
+                        <li><i class="bi bi-check2 text-success me-1"></i> Verified service hours</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pillar 3: Team Operations -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 p-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-light text-warning border p-2">
+                            <i class="bi bi-kanban fs-5 text-warning"></i>
+                        </span>
+                        <h3 class="h6 fw-bold text-dark mb-0">Team Operations</h3>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        Structure operational squads with clear team lead hierarchies, dispatch Kanban tasks, and resolve on-ground contingency incidents.
+                    </p>
+                    <ul class="list-unstyled text-muted small mb-0 mt-auto">
+                        <li class="mb-1"><i class="bi bi-check2 text-warning me-1"></i> Squad task assignments</li>
+                        <li class="mb-1"><i class="bi bi-check2 text-warning me-1"></i> Live progress tracking</li>
+                        <li><i class="bi bi-check2 text-warning me-1"></i> Emergency manpower calls</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pillar 4: Analytics & Reporting -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 p-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-light text-info border p-2">
+                            <i class="bi bi-bar-chart fs-5 text-info"></i>
+                        </span>
+                        <h3 class="h6 fw-bold text-dark mb-0">Analytics &amp; Reporting</h3>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        Audit punctuality, evaluate squad task velocity, log venue safety incidents, and generate RFC-4180 CSV &amp; printable PDF reports.
+                    </p>
+                    <ul class="list-unstyled text-muted small mb-0 mt-auto">
+                        <li class="mb-1"><i class="bi bi-check2 text-info me-1"></i> RFC-4180 CSV export</li>
+                        <li class="mb-1"><i class="bi bi-check2 text-info me-1"></i> Printable PDF summaries</li>
+                        <li><i class="bi bi-check2 text-info me-1"></i> Incident audit logging</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. DETAILED MODULE SECTION: EVENT MANAGEMENT -->
+    <section class="my-5 py-4 border-top" style="max-width: 1080px; margin: 0 auto;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge bg-light text-primary border mb-2">Module 1</span>
+                <h3 class="h4 fw-bold text-dark mb-3">Event Planning &amp; Logistics Management</h3>
+                <p class="text-secondary mb-4">
+                    Centralize all event metadata, schedule timelines, and venue allocations. Maintain complete control over public catalog visibility, participant registration quotas, and multi-tier sub-event schedules.
+                </p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Parent &amp; Sub-Event Architecture:</strong>
+                            <p class="text-secondary small mb-0">Organize complex symposiums, sports leagues, and cultural festivals with hierarchical sub-events.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Capacity &amp; Deadline Governance:</strong>
+                            <p class="text-secondary small mb-0">Enforce maximum attendee limits and automated registration cutoff dates with zero manual intervention.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Public Discovery Catalog:</strong>
+                            <p class="text-secondary small mb-0">Allow students and guests to explore upcoming events by category, date, and venue without requiring login.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{% url 'events:event_list' %}" class="btn btn-secondary">
+                        Browse Event Catalog &rarr;
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <span class="fw-bold text-dark">Live Event Console Preview</span>
+                        <span class="badge badge-soft-success">Published</span>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="fw-bold text-dark mb-1">Apex National Hackathon 2026</h5>
+                        <div class="text-muted small">Apex Institute of Technology &bull; Computer Science Club</div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="p-2 border rounded bg-light">
+                                <div class="text-muted small" style="font-size: 0.72rem;">DATE &amp; TIME</div>
+                                <div class="fw-semibold text-dark small">Oct 15, 2026 &bull; 09:00 AM</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 border rounded bg-light">
+                                <div class="text-muted small" style="font-size: 0.72rem;">VENUE</div>
+                                <div class="fw-semibold text-dark small">Main Auditorium Hall</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="text-muted small">Registered Attendees: <strong>48 / 150</strong></span>
+                        <span class="badge badge-soft-primary">Technical</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. DETAILED MODULE SECTION: VOLUNTEER COORDINATION -->
+    <section class="my-5 py-4 border-top" style="max-width: 1080px; margin: 0 auto;">
+        <div class="row align-items-center g-5 flex-lg-row-reverse">
+            <div class="col-lg-6">
+                <span class="badge bg-light text-success border mb-2">Module 2</span>
+                <h3 class="h4 fw-bold text-dark mb-3">Intelligent Volunteer Coordination &amp; Dispatch</h3>
+                <p class="text-secondary mb-4">
+                    Eliminate scheduling headaches. Volunteers register their skills and availability windows; event managers leverage scikit-learn recommendation scoring to staff duty shifts with the highest candidate suitability.
+                </p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                        <div>
+                            <strong class="text-dark">ML-Driven Candidate Scoring:</strong>
+                            <p class="text-secondary small mb-0">Evaluates skill relevance, past event ratings, and availability overlaps to rank top candidates.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Conflict-Free Shift Scheduling:</strong>
+                            <p class="text-secondary small mb-0">Prevents double-booking across concurrent festival events and validates volunteer availability.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Verified Service Hour Tracking:</strong>
+                            <p class="text-secondary small mb-0">Calculates cumulative volunteer service hours automatically from authenticated check-in records.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <span class="fw-bold text-dark">AI Volunteer Matchmaker</span>
+                        <span class="badge badge-soft-primary">Scikit-Learn</span>
+                    </div>
+                    <div class="p-3 border rounded bg-light mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-dark">Alex Rivera</span>
+                            <span class="badge badge-soft-success">98.4% Match</span>
+                        </div>
+                        <div class="text-muted small mb-2">Skills: Python, AV Tech, QR Scanning, Live Ingest</div>
+                        <div class="d-flex justify-content-between small text-muted pt-1 border-top">
+                            <span>Status: Available</span>
+                            <span class="text-success"><i class="bi bi-check2"></i> No Conflicts</span>
+                        </div>
+                    </div>
+                    <div class="p-3 border rounded bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-dark">Rohit Verma</span>
+                            <span class="badge badge-soft-primary">95.1% Match</span>
+                        </div>
+                        <div class="text-muted small mb-2">Skills: Sound Mixer, HDMI Switcher, Streaming</div>
+                        <div class="d-flex justify-content-between small text-muted pt-1 border-top">
+                            <span>Status: Available</span>
+                            <span class="text-success"><i class="bi bi-check2"></i> No Conflicts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. DETAILED MODULE SECTION: TEAM OPERATIONS & CONTINGENCY -->
+    <section class="my-5 py-4 border-top" style="max-width: 1080px; margin: 0 auto;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge bg-light text-warning border mb-2">Module 3</span>
+                <h3 class="h4 fw-bold text-dark mb-3">Team Operations &amp; Rapid Contingency Dispatch</h3>
+                <p class="text-secondary mb-4">
+                    Organize personnel into functional squads (Technical, Stage, Hospitality, Crowd Control). Team leads assign granular deliverables, monitor task progress, and broadcast urgent manpower requests when attendance surges.
+                </p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-warning mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Squad Task Dispatch:</strong>
+                            <p class="text-secondary small mb-0">Assign tasks with priorities, due dates, and real-time completion state toggling.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-warning mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Incident Triage Command:</strong>
+                            <p class="text-secondary small mb-0">Log medical, technical, or venue safety issues with priority escalations from Low to Critical.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-warning mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Emergency Staffing Callouts:</strong>
+                            <p class="text-secondary small mb-0">Broadcast instant manpower requests to mobilize unassigned backup volunteers in seconds.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <span class="fw-bold text-dark">Squad Deliverables &amp; Progress</span>
+                        <span class="badge badge-soft-info">Tech Squad</span>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Sprint Completion</span>
+                            <span class="fw-semibold text-dark">80%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar" data-progress="80" role="progressbar"></div>
+                        </div>
+                    </div>
+                    <div class="list-group border">
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-2 small">
+                            <span class="text-muted text-decoration-line-through">Configure QR scanner tablets</span>
+                            <span class="badge badge-soft-success">Done</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-2 small">
+                            <span class="text-muted text-decoration-line-through">Audio mixer &amp; mic line check</span>
+                            <span class="badge badge-soft-success">Done</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-2 small">
+                            <span class="fw-medium text-dark">Distribute attendee NFC badges</span>
+                            <span class="badge badge-soft-warning">In Progress</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. DETAILED MODULE SECTION: ANALYTICS & REPORTING -->
+    <section class="my-5 py-4 border-top" style="max-width: 1080px; margin: 0 auto;">
+        <div class="row align-items-center g-5 flex-lg-row-reverse">
+            <div class="col-lg-6">
+                <span class="badge bg-light text-info border mb-2">Module 4</span>
+                <h3 class="h4 fw-bold text-dark mb-3">Executive Analytics &amp; Compliance Reporting</h3>
+                <p class="text-secondary mb-4">
+                    Generate actionable insights on attendance punctuality, volunteer contributions, and squad completion velocity. Download standardized RFC-4180 CSV exports for institutional record-keeping or print formatted PDF summaries.
+                </p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-info mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Six Specialized Report Engines:</strong>
+                            <p class="text-secondary small mb-0">Dedicated telemetry for Events, Volunteers, Attendance, Squads, Incidents, and Personal Summaries.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-info mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Instant RFC-4180 CSV Downloads:</strong>
+                            <p class="text-secondary small mb-0">One-click spreadsheet-ready exports formatted for institutional compliance and post-event audits.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-info mt-1"></i>
+                        <div>
+                            <strong class="text-dark">Print-Optimized PDF Layouts:</strong>
+                            <p class="text-secondary small mb-0">Clean, printable document styles built for institutional leadership and committee reviews.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <span class="fw-bold text-dark">Export &amp; Analytics Console</span>
+                        <span class="badge bg-light text-dark border">RFC-4180</span>
+                    </div>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div class="p-2 border rounded d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-spreadsheet text-success"></i>
+                                <span class="small fw-medium text-dark">Event Operations Report</span>
+                            </div>
+                            <span class="badge badge-soft-primary">CSV Ready</span>
+                        </div>
+                        <div class="p-2 border rounded d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-spreadsheet text-success"></i>
+                                <span class="small fw-medium text-dark">Volunteer Duty &amp; Attendance</span>
+                            </div>
+                            <span class="badge badge-soft-primary">CSV Ready</span>
+                        </div>
+                        <div class="p-2 border rounded d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-spreadsheet text-success"></i>
+                                <span class="small fw-medium text-dark">Incident Log &amp; Safety Audit</span>
+                            </div>
+                            <span class="badge badge-soft-primary">CSV Ready</span>
+                        </div>
+                    </div>
+                    <div class="text-center pt-2 border-top">
+                        <span class="text-muted small"><i class="bi bi-printer me-1"></i> Formatted print layouts available for all datasets</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. ROLE-BASED EXPERIENCE OVERVIEW -->
+    <section class="my-5 py-4 border-top" style="max-width: 1080px; margin: 0 auto;">
+        <div class="text-center mb-4" style="max-width: 600px; margin: 0 auto;">
+            <h2 class="h4 fw-bold text-dark mb-1">Tailored for every campus stakeholder</h2>
+            <p class="text-secondary small">EventGrid automatically provides the right cockpit based on user permissions.</p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-shield-lock text-primary me-2"></i>Platform Super Admin</div>
+                    <p class="text-secondary small mb-0">Platform-wide organization directories, raw database management, and cross-module velocity telemetry.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-buildings text-primary me-2"></i>Organization Admin</div>
+                    <p class="text-secondary small mb-0">Govern university departments and student clubs, supervise managers, and track organization events.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-kanban text-primary me-2"></i>Event Manager</div>
+                    <p class="text-secondary small mb-0">Event lifecycle console, volunteer application reviews, team oversight, attendance and incident logs.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-people text-primary me-2"></i>Team Lead</div>
+                    <p class="text-secondary small mb-0">Assigned operational squads, member management, pending deliverables, and task progress tracking.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-heart text-primary me-2"></i>Student Volunteer</div>
+                    <p class="text-secondary small mb-0">Duty shifts, availability calendar, assigned task checklist, attendance history, and service hours.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-ticket-perforated text-primary me-2"></i>Event Attendee</div>
+                    <p class="text-secondary small mb-0">Browse published event catalog, register for event tickets, access event passes, and track registrations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. FINAL CALL TO ACTION -->
+    <section class="my-5 text-center p-5 bg-white border rounded-3" style="max-width: 1080px; margin: 0 auto;">
+        <h3 class="h3 fw-bold text-dark mb-2">Ready to transform your event operations?</h3>
+        <p class="text-secondary mb-4 mx-auto" style="max-width: 520px;">
+            Experience effortless volunteer coordination, real-time dispatch, and intelligent matching today.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-4">
+                    Open Your Dashboard &rarr;
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-4">
+                    Create Free Account &rarr;
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-lg px-4" data-bs-toggle="modal" data-bs-target="#demoAccountsModal">
+                    ⚡ View Demo Accounts
+                </button>
+            {% endif %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}
